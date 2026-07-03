@@ -30,6 +30,7 @@ docs/reports/
 
 # Patent cache (generated at runtime)
 webapp/backend/local_patents.json
+webapp/backend/patent_cache/
 
 # Temp
 _tmp_*
