@@ -3,14 +3,17 @@
 替代直接 httpx 请求，使用 headless Chromium 获取真实的浏览器 TLS 指纹、
 Cookie 管理和 JS 执行环境，大幅降低被 Google 识别为机器人的概率。
 
+⚠️ 线程安全：使用 thread-local 浏览器实例。每个线程拥有独立的 Playwright +
+Chromium 进程，避免 greenlet 跨线程切换崩溃。
+
 用法：
     from patent_google_search import PLAYWRIGHT_ENGINE
     data = PLAYWRIGHT_ENGINE.search_patents("acrylic PSA", num=50)
     html = PLAYWRIGHT_ENGINE.fetch_detail("US20240000123A1")
 """
-import json
 import logging
 import random
+import threading
 from urllib.parse import quote
 
 from playwright.sync_api import sync_playwright
@@ -32,48 +35,69 @@ USER_AGENTS = [
     "(KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36 Edg/125.0.0.0",
 ]
 
+_CHROMIUM_ARGS = [
+    "--disable-blink-features=AutomationControlled",
+    "--no-sandbox",
+    "--disable-dev-shm-usage",
+    "--disable-web-security",
+]
+
+
+class _ThreadState:
+    """每个线程独立的 Playwright + Chromium 状态"""
+    def __init__(self):
+        self.playwright = None
+        self.browser = None
+
+    def ensure_browser(self):
+        if self.browser is None:
+            self.playwright = sync_playwright().start()
+            self.browser = self.playwright.chromium.launch(
+                headless=True,
+                args=_CHROMIUM_ARGS,
+            )
+            logger.info("Playwright Chromium launched [thread=%s]",
+                        threading.current_thread().name)
+        return self.browser
+
+    def cleanup(self):
+        if self.browser:
+            try:
+                self.browser.close()
+            except Exception:
+                pass
+            self.browser = None
+        if self.playwright:
+            try:
+                self.playwright.stop()
+            except Exception:
+                pass
+            self.playwright = None
+
 
 class GooglePatentsPlaywright:
-    """持久化 Playwright 浏览器实例，用于访问 Google 系搜索"""
+    """Playwright 浏览器引擎 — thread-local，线程安全"""
 
-    _playwright = None
-    _browser = None
+    def __init__(self):
+        self._local = threading.local()
 
-    # ── 浏览器生命周期 ──
+    def _get_state(self) -> _ThreadState:
+        """获取当前线程的 Playwright 状态"""
+        if not hasattr(self._local, 'state'):
+            self._local.state = _ThreadState()
+        return self._local.state
 
-    @classmethod
-    def get_browser(cls):
-        """获取持久化 Chromium 实例（懒加载，仅首次启动）"""
-        if cls._browser is None:
-            cls._playwright = sync_playwright().start()
-            cls._browser = cls._playwright.chromium.launch(
-                headless=True,
-                args=[
-                    "--disable-blink-features=AutomationControlled",
-                    "--no-sandbox",
-                    "--disable-dev-shm-usage",
-                    "--disable-web-security",
-                ],
-            )
-            logger.info("Playwright Chromium launched")
-        return cls._browser
+    def get_browser(self):
+        """获取当前线程的 Chromium 实例（懒加载）"""
+        return self._get_state().ensure_browser()
 
-    @classmethod
-    def shutdown(cls):
-        """关闭浏览器，释放资源（应用退出时调用）"""
-        if cls._browser:
-            try:
-                cls._browser.close()
-            except Exception:
-                pass
-            cls._browser = None
-        if cls._playwright:
-            try:
-                cls._playwright.stop()
-            except Exception:
-                pass
-            cls._playwright = None
-        logger.info("Playwright Chromium shut down")
+    def shutdown(self):
+        """关闭当前线程的浏览器（应用退出时每个线程各调一次）"""
+        if hasattr(self._local, 'state'):
+            self._local.state.cleanup()
+            del self._local.state
+            logger.info("Playwright shut down [thread=%s]",
+                        threading.current_thread().name)
 
     # ── 核心搜索方法 ──
 
@@ -190,5 +214,5 @@ class GooglePatentsPlaywright:
         return html
 
 
-# 全局单例 — 所有模块共享同一个 Playwright 引擎
+# 全局单例 — thread-local，每个线程有独立浏览器
 PLAYWRIGHT_ENGINE = GooglePatentsPlaywright()
