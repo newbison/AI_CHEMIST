@@ -35,9 +35,14 @@ from pathlib import Path
 
 import httpx
 
-from webapp.backend.patent_cache import get as cache_get, set as cache_set
-from webapp.backend.patent_rate_limiter import RATE_LIMITER
-from webapp.backend.patent_google_search import PLAYWRIGHT_ENGINE
+try:
+    from webapp.backend.patent_cache import get as cache_get, set as cache_set
+    from webapp.backend.patent_rate_limiter import RATE_LIMITER
+    from webapp.backend.patent_google_search import PLAYWRIGHT_ENGINE
+except ImportError:
+    from patent_cache import get as cache_get, set as cache_set  # type: ignore
+    from patent_rate_limiter import RATE_LIMITER  # type: ignore
+    from patent_google_search import PLAYWRIGHT_ENGINE  # type: ignore
 
 BROWSER_HEADERS = {
     "User-Agent": (

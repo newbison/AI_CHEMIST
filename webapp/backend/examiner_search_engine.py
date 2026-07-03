@@ -85,13 +85,26 @@ async def examiner_search_stream(
             "query_string": query_str[:100],
         }
 
-        # 执行检索
+        # 执行检索（发送限速等待提示）
+        total_q = len(sorted_queries)
+        yield {
+            "type": "rate_limit_wait",
+            "current": idx + 1,
+            "total": total_q,
+            "message": f"第 {idx + 1}/{total_q} 个检索式 — 等待限速中 (~5~10s)",
+        }
         try:
             hits = await asyncio.to_thread(
                 search_google_patents, query_str, num=per_query_limit, country="", timeout=8.0
             )
             # 如果 503，等 3 秒重试一次
             if not hits and query_priority <= 2:
+                yield {
+                    "type": "rate_limit_wait",
+                    "current": idx + 1,
+                    "total": total_q,
+                    "message": f"第 {idx + 1}/{total_q} 个检索式 — 503 触发退避重试 (~3s)",
+                }
                 await asyncio.sleep(3.0)
                 hits = await asyncio.to_thread(
                     search_google_patents, query_str, num=per_query_limit, country="", timeout=8.0
@@ -228,6 +241,12 @@ async def examiner_search_stream(
             seed_title = seed.get("title", "")
             if seed_title:
                 title_terms = " ".join([w for w in seed_title.split() if len(w) > 3][:5])
+                yield {
+                    "type": "rate_limit_wait",
+                    "current": high_score_patents.index(seed) + 1,
+                    "total": len(high_score_patents),
+                    "message": f"引文追溯 {seed_num} — 等待限速中 (~5~10s)",
+                }
                 try:
                     citation_hits = await asyncio.to_thread(
                         search_google_scholar, title_terms, num=5, timeout=6.0

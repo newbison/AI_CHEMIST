@@ -109,6 +109,7 @@ export type SearchEvent =
   | { type: 'patent_found'; patent: Patent; score: number; match_reasons: string[]; rank: number }
   | { type: 'citation_start'; source_patent: string; direction: 'backward' | 'forward' }
   | { type: 'citation_found'; source_patent: string; patent: Patent; score: number }
+  | { type: 'rate_limit_wait'; current: number; total: number; message: string }
   | { type: 'step_complete'; step: string; message: string }
   | { type: 'done'; total_found: number; high_relevance: number; selected_default: string[]; patents: Patent[]; search_log: any[]; plan: ExaminerSearchPlan }
   | { type: 'warning'; message: string }
