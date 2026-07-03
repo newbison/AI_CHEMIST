@@ -32,6 +32,9 @@ docs/reports/
 webapp/backend/local_patents.json
 webapp/backend/patent_cache/
 
+# Binary presentations (not stored in git)
+*.pptx
+
 # Temp
 _tmp_*
 tmp/
