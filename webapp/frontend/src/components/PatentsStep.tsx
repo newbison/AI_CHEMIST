@@ -1,6 +1,8 @@
+import { useState } from 'react'
 import { T } from '../i18n'
 import type { Lang } from '../i18n'
 import type { Patent, SearchStrategy } from '../types'
+import PatentDetailDrawer from './PatentDetailDrawer'
 
 export default function PatentsStep({
   lang,
@@ -24,6 +26,26 @@ export default function PatentsStep({
   onGenerate: () => void
 }) {
   const selectedSet = new Set(selected.map((p) => p.patent_number))
+
+  const [filterMode, setFilterMode] = useState<'all' | 'high' | 'selected'>('all')
+  const [sortMode, setSortMode] = useState<'score' | 'date' | 'assignee'>('score')
+  const [detailPatent, setDetailPatent] = useState<Patent | null>(null)
+
+  // 筛选和排序
+  let filtered = patents
+  if (filterMode === 'high') {
+    filtered = patents.filter(p => (p.score || 0) >= 35)
+  } else if (filterMode === 'selected') {
+    filtered = patents.filter(p => selectedSet.has(p.patent_number))
+  }
+
+  if (sortMode === 'score') {
+    filtered = [...filtered].sort((a, b) => (b.score || 0) - (a.score || 0))
+  } else if (sortMode === 'date') {
+    filtered = [...filtered].sort((a, b) => (b.publication_date || '').localeCompare(a.publication_date || ''))
+  } else if (sortMode === 'assignee') {
+    filtered = [...filtered].sort((a, b) => (a.assignee || '').localeCompare(b.assignee || ''))
+  }
 
   function toggle(p: Patent) {
     if (selectedSet.has(p.patent_number)) {
@@ -130,8 +152,31 @@ export default function PatentsStep({
         </div>
       </div>
 
+      {/* 评分统计 + 筛选/排序 */}
+      {patents.some(p => p.score !== undefined) && (
+        <div className="patent-toolbar">
+          <div className="patent-stats">
+            <span className="stat-badge stat-total">共 {patents.length} 篇</span>
+            <span className="stat-badge stat-high">高相关 {patents.filter(p => (p.score || 0) >= 35).length} 篇</span>
+            <span className="stat-badge stat-mid">相关 {patents.filter(p => (p.score || 0) >= 25 && (p.score || 0) < 35).length} 篇</span>
+          </div>
+          <div className="patent-filters">
+            <select value={filterMode} onChange={e => setFilterMode(e.target.value as any)} className="filter-select">
+              <option value="all">全部专利</option>
+              <option value="high">仅高相关 (&ge;35分)</option>
+              <option value="selected">仅已选中</option>
+            </select>
+            <select value={sortMode} onChange={e => setSortMode(e.target.value as any)} className="filter-select">
+              <option value="score">按相关度排序</option>
+              <option value="date">按日期排序</option>
+              <option value="assignee">按申请人排序</option>
+            </select>
+          </div>
+        </div>
+      )}
+
       <div className="patent-list">
-        {patents.map((p, i) => {
+        {filtered.map((p, i) => {
           const checked = selectedSet.has(p.patent_number)
           return (
             <div
@@ -153,6 +198,21 @@ export default function PatentsStep({
                 </div>
                 <h3 className="patent-title">{p.title || '(无标题)'}</h3>
                 <p className="patent-assignee">{p.assignee || '(未标注受让人)'}</p>
+                {/* 评分和匹配原因 */}
+                {p.score !== undefined && (
+                  <div className="patent-score-row">
+                    <span className={`patent-score-badge ${(p.score || 0) >= 35 ? 'score-high' : (p.score || 0) >= 25 ? 'score-mid' : 'score-low'}`}>
+                      {p.score}/50 {p.relevance_label || ''}
+                    </span>
+                  </div>
+                )}
+                {p.match_reasons && p.match_reasons.length > 0 && (
+                  <div className="patent-match-reasons">
+                    {p.match_reasons.slice(0, 3).map((r, i) => (
+                      <span key={i} className="match-reason-tag">{r}</span>
+                    ))}
+                  </div>
+                )}
                 <p className="patent-snippet">{p.snippet || '(无摘要)'}</p>
                 {p.url && (
                   <a
@@ -165,6 +225,13 @@ export default function PatentsStep({
                     查看原文 ↗
                   </a>
                 )}
+                <button
+                  className="patent-detail-btn"
+                  onClick={(e) => { e.stopPropagation(); setDetailPatent(p) }}
+                  type="button"
+                >
+                  查看详情
+                </button>
               </div>
             </div>
           )
@@ -184,6 +251,13 @@ export default function PatentsStep({
           生成报告（{selected.length} 篇专利）→
         </button>
       </div>
+
+      {detailPatent && (
+        <PatentDetailDrawer
+          patent={detailPatent}
+          onClose={() => setDetailPatent(null)}
+        />
+      )}
     </div>
   )
 }

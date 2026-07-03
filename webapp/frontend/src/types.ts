@@ -8,6 +8,32 @@ export interface Patent {
   url: string
   country: string
   detail_text?: string
+  // 新增：审查员式检索字段
+  score?: number
+  score_breakdown?: ScoreBreakdown
+  match_reasons?: string[]
+  relevance_label?: string
+  search_query?: string
+  citations?: string[]
+  cited_by?: string[]
+  claims?: string[]
+  abstract?: string
+  legal_status?: string
+  family_members?: string[]
+}
+
+export interface ScoreBreakdown {
+  class_match: number
+  feature_coverage: number
+  keyword_position: number
+  assignee_weight: number
+  citation_importance: number
+  time_relevance: number
+  family_size: number
+  claims_match: number
+  domain_match: number
+  priority_bonus: number
+  total: number
 }
 
 export type Step = 'input' | 'patents' | 'report' | 'document'
@@ -25,7 +51,68 @@ export interface SearchResponse {
   total: number
   patents: Patent[]
   warning?: string
+  examiner_plan?: ExaminerSearchPlan | null
+  search_mode?: string
 }
+
+export interface ExaminerSearchPlan {
+  necessary_features: ExaminerFeature[]
+  additional_features: ExaminerFeature[]
+  ipc_cpc_classes: PatentClass[]
+  synonym_matrix: SynonymGroup[]
+  key_assignees: AssigneeInfo[]
+  search_queries: SearchQueryInfo[]
+  iterative_strategy: string
+}
+
+export interface ExaminerFeature {
+  id: string
+  chinese: string
+  english_terms: string[]
+  category: string
+  is_necessary: boolean
+}
+
+export interface PatentClass {
+  code: string
+  system: string
+  description: string
+  confidence: number
+  is_core: boolean
+}
+
+export interface SynonymGroup {
+  concept: string
+  terms: string[]
+}
+
+export interface AssigneeInfo {
+  name: string
+  country: string
+  reason: string
+}
+
+export interface SearchQueryInfo {
+  query_id: string
+  priority: number
+  category: string
+  angle: string
+  query: string
+  purpose: string
+  rationale: string
+}
+
+export type SearchEvent =
+  | { type: 'plan_ready'; plan: ExaminerSearchPlan; total_queries: number; target_count: number }
+  | { type: 'query_start'; query_id: string; priority: number; category: string; angle: string; query_string: string }
+  | { type: 'query_end'; query_id: string; hits_raw: number; hits_new: number; cumulative_unique: number }
+  | { type: 'patent_found'; patent: Patent; score: number; match_reasons: string[]; rank: number }
+  | { type: 'citation_start'; source_patent: string; direction: 'backward' | 'forward' }
+  | { type: 'citation_found'; source_patent: string; patent: Patent; score: number }
+  | { type: 'step_complete'; step: string; message: string }
+  | { type: 'done'; total_found: number; high_relevance: number; selected_default: string[]; patents: Patent[]; search_log: any[]; plan: ExaminerSearchPlan }
+  | { type: 'warning'; message: string }
+  | { type: 'error'; message: string }
 
 /** /api/analyze-voc 的响应 */
 export interface AnalyzeVocResponse {

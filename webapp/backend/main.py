@@ -11,6 +11,7 @@
 """
 from __future__ import annotations
 
+import asyncio
 import json
 import os
 import re
@@ -49,6 +50,8 @@ from voc_analyzer import (  # noqa: E402
     enrich_voc,
     generate_voc_ideas,
 )
+from examiner_planner import generate_examiner_plan  # noqa: E402
+from examiner_search_engine import examiner_search_stream, examiner_search_quick  # noqa: E402
 from voc_scout import (  # noqa: E402
     scout_round1,
     scout_round2,
@@ -86,6 +89,13 @@ class SearchRequest(BaseModel):
     num: int = 20
     # 用户确认后的搜索策略（来自 /api/analyze-voc 的结果，可被用户修改）
     strategies: list[dict] | None = None
+
+
+class ExaminerSearchRequest(BaseModel):
+    voc: str
+    num: int = 30
+    enable_citation_expansion: bool = True
+    plan: dict | None = None  # 可选：用户编辑后的计划
 
 
 class AnalyzeVocRequest(BaseModel):
@@ -300,50 +310,157 @@ def explore_voc(req: ExploreVocRequest) -> dict:
 
 @app.post("/api/search")
 def search_patents(req: SearchRequest) -> dict:
-    """专利检索 — VOC 驱动的多角度发现流程。
+    """专利检索 — 默认使用审查员式7步检索法。
 
     流程：
-    1. 若用户给了已确认的 strategies → 直接按策略逐角度检索（新路径，支持用户修改后的策略）
-    2. 若用户给了自定义 keywords → 走单次回退检索（老路径）
-    3. 否则 → 用 LLM 分析 VOC 拆解出多个技术角度 → 逐角度搜 Google Patents → 合并去重
-    4. 若多角度搜索全失败（如 Google Patents 限流）→ 回退到单次搜索
+    1. 默认：审查员式检索（分类号+关键词+申请人+引文追溯）
+    2. 若用户给了 keywords → 走单次回退检索
+    3. 若审查员式检索失败 → 自动回退到旧版多角度检索
     """
-    # 路径1：用户已确认的策略（来自 /api/analyze-voc，可能被修改过）
-    if req.strategies:
-        strategies = [
-            {
-                "angle": s.get("angle", ""),
-                "query": s.get("query", ""),
-                "rationale": s.get("rationale", ""),
-            }
-            for s in req.strategies
-            if s.get("query", "").strip()
-        ]
-        if not strategies:
-            return {
-                "keywords": "",
-                "strategies": [],
-                "total": 0,
-                "patents": [],
-                "warning": "没有有效的搜索策略",
-            }
-        # num_per_angle 按 total 动态计算，避免用户要 50 篇只拿到 32 篇
-        num_per_angle = max(10, req.num // len(strategies) + 5)
-        patents = search_by_strategies(strategies, num_per_angle=num_per_angle, total=req.num)
-        # 全失败回退
-        if not patents:
-            fallback_query = strategies[0]["query"]
-            patents = search_patents_with_fallback(fallback_query, num=req.num, prefer_us=True)
-        warning = "" if patents else "Google Patents 暂时不可用（可能限流），请等待 1-2 分钟后重试"
+    # 用户显式给了关键词 → 走快速单次检索
+    if req.keywords and req.keywords.strip():
+        patents = search_patents_with_fallback(req.keywords.strip(), num=req.num, prefer_us=True)
         return {
-            "keywords": " | ".join(s["query"] for s in strategies),
-            "strategies": strategies,
+            "keywords": req.keywords.strip(),
+            "strategies": [],
+            "examiner_plan": None,
             "total": len(patents),
             "patents": [p.to_dict() for p in patents],
-            "warning": warning,
+            "warning": "" if patents else "未找到专利，Google Patents 可能限流，请稍后重试",
+            "search_mode": "keyword",
         }
 
-    # 用户显式给了关键词：走老路径（单次检索）
+    # 默认：审查员式检索
+    print("[search] 默认使用专利审查员式7步检索法")
+    try:
+        plan, patents = asyncio.run(examiner_search_quick(req.voc, target_count=req.num))
+
+        if patents:
+            # 转换为 Patent 对象列表
+            patent_objs = []
+            for p_dict in patents:
+                p = Patent(
+                    patent_number=p_dict.get("patent_number", ""),
+                    title=p_dict.get("title", ""),
+                    assignee=p_dict.get("assignee", ""),
+                    snippet=p_dict.get("snippet", ""),
+                    publication_date=p_dict.get("publication_date", ""),
+                    source=p_dict.get("source", ""),
+                    url=p_dict.get("url", ""),
+                    country=p_dict.get("country", ""),
+                )
+                patent_objs.append(p)
+
+            return {
+                "keywords": " | ".join(
+                    q["query"][:60] for q in sorted(
+                        plan.get("search_queries", []),
+                        key=lambda x: x.get("priority", 3)
+                    )[:3]
+                ),
+                "strategies": [],
+                "examiner_plan": plan,
+                "total": len(patent_objs),
+                "patents": [p.to_dict() for p in patent_objs],
+                "warning": "",
+                "search_mode": "examiner",
+            }
+        else:
+            print("[search] 审查员式检索无结果，回退到旧版多角度检索")
+    except Exception as e:
+        print(f"[search] 审查员式检索失败: {e}，回退到旧版检索")
+
+    # 回退：旧版多角度检索
+    strategies = analyze_voc_to_strategies(req.voc)
+    if not strategies:
+        kw = _extract_keywords(req.voc)
+        patents = search_patents_with_fallback(kw, num=req.num, prefer_us=True)
+        return {
+            "keywords": kw,
+            "strategies": [],
+            "examiner_plan": None,
+            "total": len(patents),
+            "patents": [p.to_dict() for p in patents],
+            "warning": "" if patents else "VOC 分析失败且未找到专利，请稍后重试",
+            "search_mode": "strategies_fallback",
+        }
+
+    patents = search_by_strategies(strategies, num_per_angle=8, total=req.num)
+    if not patents:
+        fallback_query = strategies[0].get("query", "")
+        if fallback_query:
+            patents = search_patents_with_fallback(fallback_query, num=req.num, prefer_us=True)
+
+    return {
+        "keywords": " | ".join(s["query"] for s in strategies),
+        "strategies": strategies,
+        "examiner_plan": None,
+        "total": len(patents),
+        "patents": [p.to_dict() for p in patents],
+        "warning": "" if patents else "Google Patents 暂时不可用（可能限流），请等待 1-2 分钟后重试",
+        "search_mode": "strategies_fallback",
+    }
+
+
+@app.post("/api/examiner/plan")
+def examiner_plan(req: AnalyzeVocRequest) -> dict:
+    """生成审查员检索计划（供用户预览/编辑）。"""
+    try:
+        plan = generate_examiner_plan(req.voc)
+        return {
+            "plan": plan,
+            "total_queries": len(plan.get("search_queries", [])),
+            "warning": "",
+        }
+    except Exception as e:
+        return {
+            "plan": None,
+            "total_queries": 0,
+            "warning": f"计划生成失败: {str(e)}",
+        }
+
+
+@app.post("/api/examiner/search/stream")
+async def examiner_search_stream_endpoint(req: ExaminerSearchRequest):
+    """审查员式检索 — SSE流式进度输出（推荐）。
+
+    实时推送检索进度、命中专利、评分和最终结果。
+    """
+    async def event_generator():
+        # 生成或使用传入的计划
+        if req.plan:
+            plan = req.plan
+        else:
+            try:
+                plan = await asyncio.to_thread(generate_examiner_plan, req.voc)
+            except Exception as e:
+                yield f"data: {json.dumps({'type': 'error', 'message': f'计划生成失败: {str(e)}'})}\n\n"
+                return
+
+        async for event in examiner_search_stream(
+            plan,
+            target_count=req.num,
+            enable_citation_expansion=req.enable_citation_expansion,
+        ):
+            yield f"data: {json.dumps(event, ensure_ascii=False)}\n\n"
+
+    return StreamingResponse(
+        event_generator(),
+        media_type="text/event-stream",
+        headers={
+            "Cache-Control": "no-cache",
+            "Connection": "keep-alive",
+            "X-Accel-Buffering": "no",
+        },
+    )
+
+
+@app.post("/api/search-legacy")
+def search_patents_legacy(req: SearchRequest) -> dict:
+    """旧版多角度检索（备份按钮用）。
+
+    保留旧的 VOC 拆解 → 4角度关键词检索流程。
+    """
     if req.keywords and req.keywords.strip():
         patents = search_patents_with_fallback(req.keywords.strip(), num=req.num, prefer_us=True)
         return {
@@ -352,12 +469,11 @@ def search_patents(req: SearchRequest) -> dict:
             "total": len(patents),
             "patents": [p.to_dict() for p in patents],
             "warning": "" if patents else "未找到专利，Google Patents 可能限流，请稍后重试",
+            "search_mode": "legacy",
         }
 
-    # 默认：VOC 驱动的多角度发现
     strategies = analyze_voc_to_strategies(req.voc)
     if not strategies:
-        # LLM 分析失败，回退到粗暴提取
         kw = _extract_keywords(req.voc)
         patents = search_patents_with_fallback(kw, num=req.num, prefer_us=True)
         return {
@@ -366,27 +482,22 @@ def search_patents(req: SearchRequest) -> dict:
             "total": len(patents),
             "patents": [p.to_dict() for p in patents],
             "warning": "" if patents else "VOC 分析失败且未找到专利，请稍后重试",
+            "search_mode": "legacy",
         }
 
     patents = search_by_strategies(strategies, num_per_angle=8, total=req.num)
-
-    # 多角度搜索全失败（如 Google Patents 503 限流）→ 回退到单次搜索
     if not patents:
-        # 用第一个策略的 query 做单次搜索
         fallback_query = strategies[0].get("query", "")
         if fallback_query:
             patents = search_patents_with_fallback(fallback_query, num=req.num, prefer_us=True)
-
-    warning = ""
-    if not patents:
-        warning = "Google Patents 暂时不可用（可能限流），请等待 1-2 分钟后重试"
 
     return {
         "keywords": " | ".join(s["query"] for s in strategies),
         "strategies": strategies,
         "total": len(patents),
         "patents": [p.to_dict() for p in patents],
-        "warning": warning,
+        "warning": "" if patents else "Google Patents 暂时不可用（可能限流），请等待 1-2 分钟后重试",
+        "search_mode": "legacy",
     }
 
 

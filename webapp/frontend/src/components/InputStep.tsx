@@ -3,6 +3,7 @@ import { T } from '../i18n'
 import type { Patent, SearchResponse, SearchStrategy, AnalyzeVocResponse, ClarifyQuestion, ClarifyVocResponse, EnrichVocResponse, ScoutOutputResponse, DeepSearchOutput } from '../types'
 import ExploreStep from './ExploreStep'
 import ScoutStep from './ScoutStep'
+import SearchProgressStep from './SearchProgressStep'
 
 /** 材料科学领域 VOC 示例池（每次随机展示 6 个，中英文双语，应用导向无具体参数） */
 const VOC_POOL: { en: string; zh: string }[] = [
@@ -158,7 +159,7 @@ export default function InputStep({
   onDeepSearchReport?: (all: Patent[], selected: Patent[], strategies: SearchStrategy[], deepSearchData: Record<string, unknown>) => void
 }) {
   // 阶段：'input' → 'scout' → 'deepsearch' → 'clarify' → 'enriched' → 'explore' → 'keywords'
-  const [phase, setPhase] = useState<'input' | 'scout' | 'deepsearch' | 'clarify' | 'enriched' | 'explore' | 'keywords'>('input')
+  const [phase, setPhase] = useState<'input' | 'scout' | 'deepsearch' | 'clarify' | 'enriched' | 'explore' | 'keywords' | 'searchprogress'>('input')
   const [analyzing, setAnalyzing] = useState(false)
   const [searching, setSearching] = useState(false)
   const [clarifying, setClarifying] = useState(false)
@@ -364,6 +365,25 @@ export default function InputStep({
       setError(e instanceof Error ? e.message : '检索出错')
     }
     setSearching(false)
+  }
+
+  // 一键审查员式检索（默认路径）
+  function handleQuickSearch() {
+    if (!voc.trim()) {
+      setError('请输入 VOC')
+      return
+    }
+    setPhase('searchprogress')
+  }
+
+  // 经典检索（备份按钮）
+  function handleClassicSearch() {
+    if (!voc.trim()) {
+      setError('请输入 VOC')
+      return
+    }
+    setPhase('keywords')
+    setTimeout(() => handleAnalyze(), 0)
   }
 
   // Deep Search：进入 deepsearch 阶段时自动调用
@@ -629,12 +649,28 @@ interface MrResult {
       {phase === 'input' && (
         <div className="input-phase-buttons" style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
           <button
-            className="primary-btn"
-            onClick={() => setPhase('scout')}
-            disabled={clarifying || analyzing || !voc.trim()}
+            className="primary-btn primary-btn-large"
+            onClick={handleQuickSearch}
+            disabled={!voc.trim()}
             type="button"
           >
-            AI Scout: 浏览技术全景 →
+            审查员式检索（推荐）
+          </button>
+          <button
+            className="ghost-btn"
+            onClick={handleClassicSearch}
+            disabled={!voc.trim()}
+            type="button"
+          >
+            经典检索（手动设置关键词）
+          </button>
+          <button
+            className="ghost-btn"
+            onClick={() => setPhase('scout')}
+            disabled={!voc.trim()}
+            type="button"
+          >
+            AI Scout: 浏览技术全景
           </button>
           <button
             className="ghost-btn"
@@ -642,17 +678,7 @@ interface MrResult {
             disabled={clarifying || analyzing || !voc.trim()}
             type="button"
           >
-            {clarifying ? (
-              <>
-                <span className="spinner" /> AI 分析 VOC 生成澄清问题...
-              </>
-            ) : analyzing ? (
-              <>
-                <span className="spinner" /> AI 分析 VOC 生成检索关键词...
-              </>
-            ) : (
-              'AI 澄清 VOC →'
-            )}
+            {clarifying ? 'AI 分析中...' : 'AI 澄清 VOC'}
           </button>
         </div>
       )}
@@ -824,6 +850,17 @@ interface MrResult {
           onSelect={(selectedVoc: string) => {
             setVoc(selectedVoc)
             setPhase('input')
+          }}
+          onBack={() => setPhase('input')}
+        />
+      )}
+
+      {/* 审查员式检索进度 */}
+      {phase === 'searchprogress' && (
+        <SearchProgressStep
+          voc={voc}
+          onComplete={(patents, _plan) => {
+            onSearched(patents, patents.slice(0, 8), [])
           }}
           onBack={() => setPhase('input')}
         />

@@ -1573,3 +1573,277 @@
 
 .ds-report-section { margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--border); }
 .ds-report-hint { color: var(--text-dim); font-size: 0.8rem; margin-top: 0.5rem; }
+
+/* ================================================================
+   审查员式检索进度页
+   ================================================================ */
+.search-stats-bar {
+  display: flex;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+  flex-wrap: wrap;
+}
+.stat-badge {
+  padding: 0.25rem 0.75rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+.stat-total { background: #e8e8e8; color: #333; }
+.stat-high { background: #d4edda; color: #155724; }
+.stat-mid { background: #fff3cd; color: #856404; }
+
+.search-progress-layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+  margin-bottom: 1.5rem;
+}
+.search-log-panel {
+  background: #f8f9fa;
+  border-radius: 8px;
+  padding: 1rem;
+  max-height: 500px;
+  overflow-y: auto;
+}
+.search-log-panel h3 {
+  margin: 0 0 0.75rem;
+  font-size: 0.9rem;
+  color: #666;
+}
+.search-log-line {
+  font-size: 0.8rem;
+  color: #555;
+  padding: 0.15rem 0;
+  border-bottom: 1px solid #eee;
+  word-break: break-all;
+}
+.search-log-pending {
+  color: #007bff;
+  font-style: italic;
+}
+.search-live-patents {
+  max-height: 500px;
+  overflow-y: auto;
+}
+.search-live-patents h3 {
+  margin: 0 0 0.75rem;
+  font-size: 0.9rem;
+  color: #666;
+}
+
+/* 专利评分 */
+.patent-score-row {
+  margin: 0.25rem 0;
+}
+.patent-score-badge {
+  display: inline-block;
+  padding: 0.15rem 0.5rem;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+.score-high { background: #d4edda; color: #155724; }
+.score-mid { background: #fff3cd; color: #856404; }
+.score-low { background: #f8d7da; color: #721c24; }
+
+.patent-match-reasons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin: 0.25rem 0;
+}
+.match-reason-tag {
+  display: inline-block;
+  padding: 0.1rem 0.4rem;
+  background: #e3f2fd;
+  color: #1565c0;
+  border-radius: 3px;
+  font-size: 0.7rem;
+}
+
+.patent-detail-btn {
+  background: none;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  padding: 0.2rem 0.5rem;
+  font-size: 0.75rem;
+  cursor: pointer;
+  margin-left: 0.5rem;
+}
+.patent-detail-btn:hover {
+  background: #f0f0f0;
+}
+
+/* 筛选工具栏 */
+.patent-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+  padding: 0.75rem;
+  background: #f8f9fa;
+  border-radius: 8px;
+}
+.patent-stats {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+.patent-filters {
+  display: flex;
+  gap: 0.5rem;
+}
+.filter-select {
+  padding: 0.3rem 0.5rem;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  font-size: 0.8rem;
+  background: white;
+}
+
+/* 检索按钮 */
+.primary-btn-large {
+  font-size: 1.1rem;
+  padding: 0.75rem 2rem;
+}
+
+/* 抽屉 */
+.drawer-overlay {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  background: rgba(0,0,0,0.4);
+  z-index: 1000;
+  display: flex;
+  justify-content: flex-end;
+}
+.drawer-panel {
+  width: 520px;
+  max-width: 90vw;
+  background: white;
+  height: 100%;
+  overflow-y: auto;
+  padding: 1.5rem;
+  box-shadow: -4px 0 20px rgba(0,0,0,0.15);
+}
+.drawer-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 1rem;
+}
+.drawer-title {
+  margin: 0;
+  font-size: 1.1rem;
+  flex: 1;
+}
+.drawer-close {
+  background: none;
+  border: none;
+  font-size: 1.3rem;
+  cursor: pointer;
+  padding: 0.25rem;
+}
+.drawer-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+  font-size: 0.8rem;
+}
+.drawer-score-section {
+  background: #f8f9fa;
+  border-radius: 8px;
+  padding: 1rem;
+  margin-bottom: 1rem;
+}
+.drawer-score-main {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+.drawer-score-value {
+  font-size: 2rem;
+  font-weight: 800;
+}
+.drawer-score-label {
+  font-size: 1rem;
+  color: #666;
+}
+.score-bar-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.2rem 0;
+}
+.score-bar-label {
+  width: 100px;
+  font-size: 0.75rem;
+  color: #666;
+  text-align: right;
+}
+.score-bar-track {
+  flex: 1;
+  height: 6px;
+  background: #ddd;
+  border-radius: 3px;
+  overflow: hidden;
+}
+.score-bar-fill {
+  height: 100%;
+  background: #4caf50;
+  border-radius: 3px;
+  transition: width 0.3s;
+}
+.score-bar-value {
+  font-size: 0.7rem;
+  color: #999;
+  width: 35px;
+}
+.drawer-match-reasons {
+  margin-bottom: 1rem;
+}
+.drawer-match-reasons h4 {
+  margin: 0 0 0.5rem;
+  font-size: 0.9rem;
+}
+.drawer-match-reasons ul {
+  margin: 0;
+  padding-left: 1.2rem;
+  font-size: 0.8rem;
+}
+.drawer-tabs {
+  display: flex;
+  gap: 0;
+  border-bottom: 2px solid #eee;
+  margin-bottom: 1rem;
+}
+.drawer-tab {
+  padding: 0.5rem 1rem;
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -2px;
+  cursor: pointer;
+  font-size: 0.85rem;
+  color: #666;
+}
+.drawer-tab.active {
+  color: #007bff;
+  border-bottom-color: #007bff;
+}
+.drawer-tab-content {
+  font-size: 0.85rem;
+  line-height: 1.6;
+}
+.claim-item {
+  margin: 0.3rem 0;
+  padding: 0.3rem 0;
+  border-bottom: 1px solid #f0f0f0;
+}
