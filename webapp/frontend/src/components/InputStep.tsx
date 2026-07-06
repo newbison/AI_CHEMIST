@@ -3,10 +3,6 @@ import { T } from '../i18n'
 import type { Patent, SearchResponse, SearchStrategy, AnalyzeVocResponse, ClarifyQuestion, ClarifyVocResponse, EnrichVocResponse } from '../types'
 import ExploreStep from './ExploreStep'
 
-// Stubs for removed complex search components
-const ScoutStep = (_: any) => null
-const SearchProgressStep = (_: any) => null
-
 /** 材料科学领域 VOC 示例池（每次随机展示 6 个，中英文双语，应用导向无具体参数） */
 const VOC_POOL: { en: string; zh: string }[] = [
   {
@@ -685,25 +681,7 @@ interface MrResult {
         </div>
       )}
 
-      {/* VOC Scout 阶段：AI 探索技术全景 */}
-      {phase === 'scout' && (
-        <ScoutStep
-          lang={lang}
-          voc={voc}
-          onOutput={(output: any) => {
-            setScoutOutput(output)
-            setPhase('deepsearch')
-          }}
-          onRound1Data={(data: any) => {
-            if (data.market_share) setMarketShare(data.market_share)
-          }}
-          onSkip={() => {
-            // 跳过 Scout，直接进入关键词生成
-            setPhase('keywords')
-            setTimeout(() => handleAnalyze(), 0)
-          }}
-        />
-      )}
+{/* ScoutStep was removed — simplified */}
 
       {/* VOC 澄清阶段：回答选择题 */}
       {phase === 'clarify' && (
@@ -857,16 +835,7 @@ interface MrResult {
         />
       )}
 
-      {/* 审查员式检索进度 */}
-      {phase === 'searchprogress' && (
-        <SearchProgressStep
-          voc={voc}
-          onComplete={(patents: any, _plan: any) => {
-            onSearched(patents, patents.slice(0, 8), [])
-          }}
-          onBack={() => setPhase('input')}
-        />
-      )}
+{/* SearchProgressStep was removed — simplified */}
 
       {/* Deep Search 阶段：三轮迭代专利挖掘 */}
       {phase === 'deepsearch' && (
