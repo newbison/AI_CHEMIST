@@ -38,12 +38,7 @@
       "Bash(dir \"$\\(npm root -g\\)/pptxgenjs\")",
       "Bash(cd /d d:\\\\coding_is_fun\\\\AI_CHEMIST_SKILL_2)",
       "Bash(set NODE_PATH=%APPDATA%\\\\npm\\\\node_modules)",
-      "Bash(node scripts/create-forge-ai-deck.js)",
-      "Bash(mkdir -p \"C:/Users/DELL/.claude/skills/forge-ppt-deck\")"
-    ],
-    "additionalDirectories": [
-      "d:\\coding_is_fun\\SPC\\scripts",
-      "C:\\Users\\DELL\\.claude\\skills"
+      "Bash(node scripts/create-forge-ai-deck.js)"
     ]
   }
 }

@@ -1592,57 +1592,6 @@
 .stat-total { background: #e8e8e8; color: #333; }
 .stat-high { background: #d4edda; color: #155724; }
 .stat-mid { background: #fff3cd; color: #856404; }
-.stat-time { background: #cce5ff; color: #004085; }
-
-/* 进度条 */
-.search-progress-bar-wrapper {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  margin-bottom: 0.75rem;
-}
-.search-progress-bar-bg {
-  flex: 1;
-  height: 10px;
-  background: #e9ecef;
-  border-radius: 5px;
-  overflow: hidden;
-}
-.search-progress-bar-fill {
-  height: 100%;
-  background: linear-gradient(90deg, #007bff, #00b4d8);
-  border-radius: 5px;
-  transition: width 0.4s ease;
-}
-.search-progress-text {
-  font-size: 0.8rem;
-  font-weight: 600;
-  color: #555;
-  white-space: nowrap;
-}
-
-/* 限速等待提示 */
-.search-wait-notice {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.4rem 1rem;
-  margin-bottom: 0.75rem;
-  background: #fff3cd;
-  border: 1px solid #ffc107;
-  border-radius: 6px;
-  font-size: 0.85rem;
-  color: #856404;
-}
-.search-wait-notice .spinner {
-  display: inline-block;
-  width: 14px;
-  height: 14px;
-  border: 2px solid #ffc107;
-  border-top-color: transparent;
-  border-radius: 50%;
-  animation: spin 0.8s linear infinite;
-}
 
 .search-progress-layout {
   display: grid;
