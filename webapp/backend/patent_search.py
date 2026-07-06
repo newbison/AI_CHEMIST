@@ -35,10 +35,6 @@ from pathlib import Path
 
 import httpx
 
-from webapp.backend.patent_cache import get as cache_get, set as cache_set
-from webapp.backend.patent_rate_limiter import RATE_LIMITER
-from webapp.backend.patent_google_search import PLAYWRIGHT_ENGINE
-
 BROWSER_HEADERS = {
     "User-Agent": (
         "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
@@ -264,44 +260,42 @@ def search_google_patents(
     keywords: str, *, num: int = 20, country: str = "US", timeout: float = 6.0,
     max_retries: int = 0,
 ) -> list[Patent]:
-    """从 Google Patents xhr/query 端点检索（Playwright 真实浏览器 + 缓存 + 限速）。
+    """从 Google Patents xhr/query 端点检索。
 
     503 限流时不重试（Google Patents 限流至少持续几分钟，几秒内重试无意义）。
+    调用方应通过角度间间隔预防限流，而非靠重试。
     """
-    # 1. 查缓存
-    cache_params = {"keywords": keywords, "num": num, "country": country}
-    cached = cache_get(cache_params, "google_patents")
-    if cached is not None:
-        print(f"[google_patents] 缓存命中: {len(cached)} results")
-        return _json_to_patents(cached)
-
-    # 2. 限速
-    RATE_LIMITER.wait("google_patents")
-
-    # 3. 检测高级搜索算子
+    # 检测高级搜索算子（cpc:/ipc:/assignee:/inventor:/before:/after:）
+    # 有算子时不用 country 过滤，让算子本身控制范围
     has_operator = any(
         kw in keywords for kw in
         ["cpc:", "ipc:", "assignee:", "inventor:", "before:", "after:"]
     )
+    if has_operator:
+        country = ""
 
-    # 4. 通过 Playwright 执行搜索
-    data = PLAYWRIGHT_ENGINE.search_patents(keywords, num)
-
-    # 5. 处理失败
-    if data is None:
-        RATE_LIMITER.record_503("google_patents")
-        print(f"[google_patents] Playwright 返回空（503 或超时）")
+    query_str = f"q={urllib.parse.quote(keywords)}"
+    if country:
+        query_str += f"&country={country}"
+    query_str += "&language=ENGLISH"
+    url = "https://patents.google.com/xhr/query"
+    params = {"url": query_str, "exp": "", "num": str(num)}
+    try:
+        with httpx.Client(
+            headers={**BROWSER_HEADERS, "Referer": "https://patents.google.com/"},
+            timeout=timeout,
+            proxy=_PATENT_PROXY,
+        ) as client:
+            resp = client.get(url, params=params)
+            if resp.status_code == 503:
+                print(f"[google_patents] 503 限流（不重试，限流通常持续数分钟）")
+                return []
+            resp.raise_for_status()
+            data = resp.json()
+    except Exception as e:
+        print(f"[google_patents] 检索失败: {e}")
         return []
 
-    # 6. 写入缓存
-    cache_set(cache_params, "google_patents", data)
-
-    # 7. 解析为 Patent 列表
-    return _json_to_patents(data)
-
-
-def _json_to_patents(data: dict) -> list[Patent]:
-    """将 Google Patents XHR JSON 解析为 Patent 对象列表"""
     patents: list[Patent] = []
     try:
         cluster = data.get("results", {}).get("cluster", [])
@@ -332,31 +326,30 @@ def _json_to_patents(data: dict) -> list[Patent]:
 def search_google_scholar(
     keywords: str, *, num: int = 20, timeout: float = 6.0
 ) -> list[Patent]:
-    """从 Google Scholar 检索专利（Playwright 真实浏览器 + 缓存 + 限速）。
+    """从 Google Scholar 检索专利。
 
     Google Scholar 在国内通常可访问（不同于其他 Google 服务）。
+    as_sdt=7 表示包含专利结果。
     """
-    # 1. 查缓存
-    cache_params = {"keywords": keywords, "num": num, "source": "google_scholar"}
-    cached = cache_get(cache_params, "google_scholar")
-    if cached is not None:
-        print(f"[google_scholar] 缓存命中: {len(cached)} chars HTML")
-        return _parse_scholar_html(cached, keywords)[:num]
-
-    # 2. 限速
-    RATE_LIMITER.wait("google_scholar")
-
-    # 3. 通过 Playwright 获取 HTML
-    html_text = PLAYWRIGHT_ENGINE.search_scholar(keywords)
-
-    # 4. 处理失败
-    if html_text is None:
-        RATE_LIMITER.record_503("google_scholar")
-        print(f"[google_scholar] Playwright 返回空（503 或超时）")
+    url = "https://scholar.google.com/scholar"
+    params = {
+        "q": keywords,
+        "as_sdt": "7,50",  # 7=include patents, 50=include citations
+        "num": str(min(num, 20)),
+        "hl": "en",
+    }
+    headers = {
+        **BROWSER_HEADERS,
+        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+    }
+    try:
+        with httpx.Client(headers=headers, timeout=timeout, follow_redirects=True, proxy=_PATENT_PROXY) as client:
+            resp = client.get(url, params=params)
+            resp.raise_for_status()
+            html_text = resp.text
+    except Exception as e:
+        print(f"[google_scholar] 检索失败: {e}")
         return []
-
-    # 5. 写入缓存
-    cache_set(cache_params, "google_scholar", html_text)
 
     return _parse_scholar_html(html_text, keywords)[:num]
 
@@ -860,27 +853,25 @@ def fetch_patent_detail(patent_number: str, *, timeout: float = 6.0) -> str:
     """
     num_clean = patent_number.strip()
 
-    # 路径 1：Google Patents（Playwright + 缓存 + 限速）
-    detail_cache_params = {"patent_number": num_clean, "source": "patent_detail"}
-    cached = cache_get(detail_cache_params, "patent_detail")
-    if cached is not None:
-        print(f"[detail] CACHE HIT Google Patents {num_clean}: {len(cached)} chars")
-        return cached
-
-    RATE_LIMITER.wait("google_patents")
-    html_text = PLAYWRIGHT_ENGINE.fetch_detail(num_clean)
-
-    if html_text is not None:
-        detail = _extract_patent_detail_from_html(html_text)
-        if detail:
-            cache_set(detail_cache_params, "patent_detail", detail)
-            print(f"[detail] OK Google Patents {num_clean} (Playwright): {len(html_text)//1024}KB HTML -> {len(detail)} chars")
-            return detail
-        else:
-            print(f"[detail] WARN Google Patents {num_clean}: {len(html_text)//1024}KB HTML but parser empty")
-    else:
-        RATE_LIMITER.record_503("google_patents")
-        print(f"[detail] FAIL Google Patents {num_clean}: Playwright 返回空")
+    # 路径 1：Google Patents
+    url = f"https://patents.google.com/patent/{num_clean}/en"
+    try:
+        with httpx.Client(
+            headers={**BROWSER_HEADERS, "Referer": "https://patents.google.com/"},
+            timeout=timeout,
+            proxy=_PATENT_PROXY,
+        ) as client:
+            resp = client.get(url)
+            resp.raise_for_status()
+            html_text = resp.text
+            detail = _extract_patent_detail_from_html(html_text)
+            if detail:
+                print(f"[detail] OK Google Patents {num_clean}: {len(html_text)//1024}KB HTML -> {len(detail)} chars")
+                return detail
+            else:
+                print(f"[detail] WARN Google Patents {num_clean}: {len(html_text)//1024}KB HTML but parser empty")
+    except Exception as e:
+        print(f"[detail] FAIL Google Patents {num_clean}: {type(e).__name__}: {e}")
 
     # 路径 2：EPO Espacenet（国内可达）
     epo_url = f"https://worldwide.espacenet.com/patent/search/family/{num_clean}/en"
