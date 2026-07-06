@@ -1,0 +1,2142 @@
+{
+  "results": {
+    "total_num_results": 110845,
+    "total_num_pages": 100,
+    "many_results": false,
+    "num_page": 0,
+    "cluster": [
+      {
+        "result": [
+          {
+            "id": "patent/KR101516828B1/en",
+            "rank": 0,
+            "patent": {
+              "title": " Probe card analysis system and method",
+              "snippet": " Wherein the <b>test</b> head, the prober module, and the probe array analyzer module comprise associated mechanisms, wherein the mechanisms are configured such that when the <b>test</b> head is connected to the prober module or the probe array analyzer module, Such that the <b>test</b> head is configured to be &hellip;",
+              "priority_date": "2006-12-19",
+              "filing_date": "2007-12-19",
+              "grant_date": "2015-05-07",
+              "publication_date": "2015-05-07",
+              "inventor": "에릭 엔드레스",
+              "assignee": "루돌프 테크놀로지스 인코퍼레이티드",
+              "publication_number": "KR101516828B1",
+              "language": "en",
+              "thumbnail": "db/88/81/c130265febeff5/112009043545419-pct00001.png",
+              "pdf": "47/92/a6/1d7a747a7f6660/KR101516828B1.pdf",
+              "figures": [
+                {
+                  "thumbnail": "ca/96/62/51bd2d53513772/112009043545419-pct00001.png",
+                  "full": "aa/4f/e1/ffd9f219d24323/112009043545419-pct00001.png"
+                },
+                {
+                  "thumbnail": "73/e9/16/31678f6bb51213/112009043545419-pct00002.png",
+                  "full": "60/8e/f9/3aeabdb8c67bfe/112009043545419-pct00002.png"
+                },
+                {
+                  "thumbnail": "01/31/fc/1abb821fe94c7f/112009043545419-pct00003.png",
+                  "full": "8a/34/fc/22e247a9174393/112009043545419-pct00003.png"
+                },
+                {
+                  "thumbnail": "01/2c/9e/322077c0e2b7ed/112009043545419-pct00004.png",
+                  "full": "ec/06/d6/18c16406c8da90/112009043545419-pct00004.png"
+                },
+                {
+                  "thumbnail": "ee/8b/d3/b57927f1327606/112009043545419-pct00005.png",
+                  "full": "30/ba/a4/e8b25356dd991c/112009043545419-pct00005.png"
+                }
+              ],
+              "family_metadata": {
+                "aggregated": {
+                  "country_status": [
+                    {
+                      "country_code": "WO",
+                      "best_patent_stage": {
+                        "state": "NOT_ACTIVE"
+                      }
+                    },
+                    {
+                      "country_code": "US",
+                      "best_patent_stage": {
+                        "state": "ACTIVE"
+                      }
+                    },
+                    {
+                      "country_code": "KR",
+                      "best_patent_stage": {
+                        "state": "ACTIVE"
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "is_similar_document": true,
+            "entity_matches": {
+              "additional": 0
+            },
+            "measure_matches": {}
+          },
+          {
+            "id": "patent/US11187747B2/en",
+            "rank": 1,
+            "patent": {
+              "title": " Inspection system and malfunction analysis/prediction method for inspection &hellip;",
+              "snippet": " 34 b may be pogo pins. The inspection circuit boards 33 are configured to apply electrical signals to the devices formed on the wafer W depending on various <b>test</b> items. The tester control unit 35 includes a main controller having a CPU configured to control the respective components of the tester",
+              "priority_date": "2017-03-02",
+              "filing_date": "2018-01-30",
+              "grant_date": "2021-11-30",
+              "publication_date": "2021-11-30",
+              "inventor": "Tetsuya Kagami",
+              "assignee": "Tokyo Electron Limited",
+              "publication_number": "US11187747B2",
+              "language": "en",
+              "thumbnail": "87/ea/92/e25dc8747a36f0/US11187747-20211130-D00000.png",
+              "pdf": "ee/2b/10/b9eaa6afdc6434/US11187747.pdf",
+              "figures": [
+                {
+                  "thumbnail": "c9/6f/be/ffc212e13d0aaa/US11187747-20211130-D00000.png",
+                  "full": "50/89/81/dae65079bc233e/US11187747-20211130-D00000.png"
+                },
+                {
+                  "thumbnail": "6c/63/a6/8c08a0636482dc/US11187747-20211130-D00001.png",
+                  "full": "b9/6e/56/be656ab3415647/US11187747-20211130-D00001.png"
+                },
+                {
+                  "thumbnail": "b4/19/ab/e5ae81d627f1dc/US11187747-20211130-D00002.png",
+                  "full": "7a/96/ce/f5308b83bed84d/US11187747-20211130-D00002.png"
+                },
+                {
+                  "thumbnail": "d7/c8/5c/1c8c9135cbbb31/US11187747-20211130-D00003.png",
+                  "full": "a8/b3/eb/5c83fa7eba4082/US11187747-20211130-D00003.png"
+                },
+                {
+                  "thumbnail": "40/de/20/016fdeca812853/US11187747-20211130-D00004.png",
+                  "full": "cf/e7/36/1bcaa736a846bc/US11187747-20211130-D00004.png"
+                },
+                {
+                  "thumbnail": "e3/c0/48/5b50c4ce99dbe3/US11187747-20211130-D00005.png",
+                  "full": "f6/ba/21/7e27ccce5e7924/US11187747-20211130-D00005.png"
+                },
+                {
+                  "thumbnail": "a8/ad/7c/56d8047df647b1/US11187747-20211130-D00006.png",
+                  "full": "ca/e9/f8/6ab059f02ec30a/US11187747-20211130-D00006.png"
+                },
+                {
+                  "thumbnail": "b8/a5/68/1684aa2d42d312/US11187747-20211130-D00007.png",
+                  "full": "e8/c8/5f/a5e509524a71ef/US11187747-20211130-D00007.png"
+                },
+                {
+                  "thumbnail": "a3/39/31/f9dfa17793de0a/US11187747-20211130-D00008.png",
+                  "full": "bb/1f/9a/ac95b81a17fa8a/US11187747-20211130-D00008.png"
+                }
+              ],
+              "family_metadata": {
+                "aggregated": {
+                  "country_status": [
+                    {
+                      "country_code": "WO",
+                      "best_patent_stage": {
+                        "state": "NOT_ACTIVE"
+                      }
+                    },
+                    {
+                      "country_code": "US",
+                      "best_patent_stage": {
+                        "state": "ACTIVE"
+                      }
+                    },
+                    {
+                      "country_code": "CN",
+                      "best_patent_stage": {
+                        "state": "ACTIVE"
+                      }
+                    },
+                    {
+                      "country_code": "JP",
+                      "best_patent_stage": {
+                        "state": "ACTIVE"
+                      }
+                    },
+                    {
+                      "country_code": "KR",
+                      "best_patent_stage": {
+                        "state": "ACTIVE"
+                      }
+                    },
+                    {
+                      "country_code": "TW",
+                      "best_patent_stage": {
+                        "state": "ACTIVE"
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "is_similar_document": true,
+            "entity_matches": {
+              "additional": 0
+            },
+            "measure_matches": {}
+          },
+          {
+            "id": "patent/KR100831848B1/en",
+            "rank": 2,
+            "patent": {
+              "title": " LC Control Board Inspection Device and Method",
+              "snippet": " An LCD control board jig for mounting n <b>test</b> control LCD control boards; First and second picture signal generators generating picture signals for examining signal conversion operations of the n / 2 LCD control boards and applying them to the LCD control board jig; First and second logic analyzers &hellip;",
+              "priority_date": "2007-10-18",
+              "filing_date": "2007-10-18",
+              "grant_date": "2008-05-22",
+              "publication_date": "2008-05-22",
+              "inventor": "옥순봉",
+              "assignee": "옥순봉",
+              "publication_number": "KR100831848B1",
+              "language": "en",
+              "thumbnail": "61/b3/f8/77763651133568/112007074679116-pat00001.png",
+              "pdf": "fe/51/84/94c1214691e406/KR100831848B1.pdf",
+              "figures": [
+                {
+                  "thumbnail": "60/3d/a2/8ffee26a8b6653/112007074679116-pat00001.png",
+                  "full": "4a/d1/79/0c5fcafac8817b/112007074679116-pat00001.png"
+                },
+                {
+                  "thumbnail": "7d/c3/6d/264c740e0ba597/112007074679116-pat00002.png",
+                  "full": "96/f3/76/1c4613775eef7e/112007074679116-pat00002.png"
+                },
+                {
+                  "thumbnail": "89/e1/d1/3c6a50ed3091b9/112007074679116-pat00003.png",
+                  "full": "59/4e/58/54cb4ac7c5f176/112007074679116-pat00003.png"
+                },
+                {
+                  "thumbnail": "f6/dc/09/419830caadb2a2/112007074679116-pat00004.png",
+                  "full": "e9/53/01/c476480e82118e/112007074679116-pat00004.png"
+                },
+                {
+                  "thumbnail": "d0/51/ec/628100e28f7074/112007074679116-pat00005.png",
+                  "full": "cf/08/b4/65bdb596f829c4/112007074679116-pat00005.png"
+                },
+                {
+                  "thumbnail": "1e/58/a6/1722b430876de3/112007074679116-pat00006.png",
+                  "full": "55/d6/51/34b5f0f11b1dce/112007074679116-pat00006.png"
+                }
+              ],
+              "family_metadata": {
+                "aggregated": {
+                  "country_status": [
+                    {
+                      "country_code": "KR",
+                      "best_patent_stage": {
+                        "state": "ACTIVE"
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "is_similar_document": true,
+            "entity_matches": {
+              "additional": 0
+            },
+            "measure_matches": {}
+          },
+          {
+            "id": "patent/KR20090014914A/en",
+            "rank": 3,
+            "patent": {
+              "title": " Os of probe card, evenness, leakage current measuring mean and the system",
+              "snippet": " Mounted inside the case with a predetermined number of pins, the OS, flatness and leakage current measurement system of the probe card, characterized in that consisting of a plurality of <b>test</b> boards collecting the measurement information of the probe card. The method of claim 2, The <b>test</b> boards are &hellip;",
+              "priority_date": "2007-08-07",
+              "filing_date": "2007-08-07",
+              "publication_date": "2009-02-11",
+              "inventor": "최두원",
+              "assignee": "(주)하이비젼시스템",
+              "publication_number": "KR20090014914A",
+              "language": "en",
+              "thumbnail": "24/3f/d6/3b834faf3a3296/112007057367908-PAT00001.png",
+              "pdf": "f8/72/e5/763bcc6131762c/KR20090014914A.pdf",
+              "figures": [
+                {
+                  "thumbnail": "a7/82/a6/adb8b9af2f822d/112007057367908-PAT00001.png",
+                  "full": "86/05/d2/7bf6832cdf7615/112007057367908-PAT00001.png"
+                }
+              ],
+              "family_metadata": {
+                "aggregated": {
+                  "country_status": [
+                    {
+                      "country_code": "KR",
+                      "best_patent_stage": {
+                        "state": "ACTIVE"
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "is_similar_document": true,
+            "entity_matches": {
+              "additional": 0
+            },
+            "measure_matches": {}
+          },
+          {
+            "id": "patent/US9037432B2/en",
+            "rank": 4,
+            "patent": {
+              "title": " Wireless probe card verification system and method",
+              "snippet": " further comprising a <b>test</b> circuit electrically coupled to said tester interface and electrically coupled to ones of said probes, wherein said <b>test</b> circuit comprises a means for providing <b>test</b> resource enhancement. 9. The probe card assembly of claim 1 further comprising a <b>test</b> circuit electrically &hellip;",
+              "priority_date": "2011-03-16",
+              "filing_date": "2012-03-13",
+              "grant_date": "2015-05-19",
+              "publication_date": "2015-05-19",
+              "inventor": "Susumu Kaneko",
+              "assignee": "Formfactor, Inc.",
+              "publication_number": "US9037432B2",
+              "language": "en",
+              "thumbnail": "0b/16/cc/0f18749a6d1f6e/US09037432-20150519-D00000.png",
+              "pdf": "58/ee/cb/2166c666e3e7de/US9037432.pdf",
+              "figures": [
+                {
+                  "thumbnail": "76/f3/62/e4f49f492c0433/US09037432-20150519-D00000.png",
+                  "full": "a0/61/64/6441113c2fcd2b/US09037432-20150519-D00000.png"
+                },
+                {
+                  "thumbnail": "eb/27/08/e7e732e716e23c/US09037432-20150519-D00001.png",
+                  "full": "f0/14/6c/c45fe2a027c495/US09037432-20150519-D00001.png"
+                },
+                {
+                  "thumbnail": "eb/5d/e6/de934ccd20f562/US09037432-20150519-D00002.png",
+                  "full": "d7/0d/07/05c32e96338130/US09037432-20150519-D00002.png"
+                },
+                {
+                  "thumbnail": "ff/c5/e1/f7fa05c81c3c9b/US09037432-20150519-D00003.png",
+                  "full": "83/47/2b/4b8b192e5ed2ff/US09037432-20150519-D00003.png"
+                },
+                {
+                  "thumbnail": "0c/04/09/6d5fd52d0402a9/US09037432-20150519-D00004.png",
+                  "full": "67/7f/c2/1ec91d7454be88/US09037432-20150519-D00004.png"
+                },
+                {
+                  "thumbnail": "ea/2a/ed/6b82ba95ad5c30/US09037432-20150519-D00005.png",
+                  "full": "b9/fc/44/37ab8cabdf3fda/US09037432-20150519-D00005.png"
+                },
+                {
+                  "thumbnail": "35/91/b7/fbe8b1fc72d519/US09037432-20150519-D00006.png",
+                  "full": "2a/ed/5a/2e121d050ee33a/US09037432-20150519-D00006.png"
+                },
+                {
+                  "thumbnail": "10/8b/73/f778d213b39dec/US09037432-20150519-D00007.png",
+                  "full": "8c/7b/10/3e51f05d238beb/US09037432-20150519-D00007.png"
+                }
+              ],
+              "family_metadata": {
+                "aggregated": {
+                  "country_status": [
+                    {
+                      "country_code": "WO",
+                      "best_patent_stage": {
+                        "state": "NOT_ACTIVE"
+                      }
+                    },
+                    {
+                      "country_code": "US",
+                      "best_patent_stage": {
+                        "state": "ACTIVE"
+                      }
+                    },
+                    {
+                      "country_code": "JP",
+                      "best_patent_stage": {
+                        "state": "ACTIVE"
+                      }
+                    },
+                    {
+                      "country_code": "KR",
+                      "best_patent_stage": {
+                        "state": "NOT_ACTIVE"
+                      }
+                    },
+                    {
+                      "country_code": "SG",
+                      "best_patent_stage": {
+                        "state": "UNKNOWN"
+                      }
+                    },
+                    {
+                      "country_code": "TW",
+                      "best_patent_stage": {
+                        "state": "NOT_ACTIVE"
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "is_similar_document": true,
+            "entity_matches": {
+              "additional": 0
+            },
+            "measure_matches": {}
+          },
+          {
+            "id": "patent/US8928346B2/en",
+            "rank": 5,
+            "patent": {
+              "title": " Method for an improved checking of repeatability and reproducibility of a &hellip;",
+              "snippet": " checking repeatability and reproducibility of at least one of the <b>test</b> units of each of said measuring chains; making a correlation between the measuring chains as a whole, wherein checking the repeatability and reproducibility of the at least one of the <b>test</b> units of each of said measuring chains &hellip;",
+              "priority_date": "2008-10-22",
+              "filing_date": "2011-04-22",
+              "grant_date": "2015-01-06",
+              "publication_date": "2015-01-06",
+              "inventor": "Sergio Tenucci",
+              "assignee": "Stmicroelectronics S.R.L.",
+              "publication_number": "US8928346B2",
+              "language": "en",
+              "thumbnail": "d0/2c/e5/13a195e6d4494d/US08928346-20150106-D00000.png",
+              "pdf": "d5/25/97/6197da34c4b491/US8928346.pdf",
+              "figures": [
+                {
+                  "thumbnail": "b3/c6/1e/044c8255431f08/US08928346-20150106-D00000.png",
+                  "full": "48/89/a4/2af112a4e6a889/US08928346-20150106-D00000.png"
+                },
+                {
+                  "thumbnail": "5f/62/e1/3b5fe319932857/US08928346-20150106-D00001.png",
+                  "full": "35/7c/17/f4de82ac61c589/US08928346-20150106-D00001.png"
+                },
+                {
+                  "thumbnail": "f5/b0/92/f3128d8e83199a/US08928346-20150106-D00002.png",
+                  "full": "85/a2/bc/51df34b6605568/US08928346-20150106-D00002.png"
+                },
+                {
+                  "thumbnail": "55/6b/78/2eb410c87af7f4/US08928346-20150106-D00003.png",
+                  "full": "b0/a7/51/a4c2a5fb7d1285/US08928346-20150106-D00003.png"
+                },
+                {
+                  "thumbnail": "30/de/df/b867b07edfe6ca/US08928346-20150106-D00004.png",
+                  "full": "53/31/34/e8417bab8834df/US08928346-20150106-D00004.png"
+                },
+                {
+                  "thumbnail": "75/88/ab/aa19060742db96/US08928346-20150106-D00005.png",
+                  "full": "81/b0/32/ddd5c4d1a8fc6e/US08928346-20150106-D00005.png"
+                },
+                {
+                  "thumbnail": "a5/85/b3/d6714f6e1fc4f3/US08928346-20150106-D00006.png",
+                  "full": "08/ac/2d/00aea350d403c3/US08928346-20150106-D00006.png"
+                },
+                {
+                  "thumbnail": "95/f0/70/0c54fdb5d516d6/US08928346-20150106-D00007.png",
+                  "full": "c8/c3/df/5e566fdde2f3f4/US08928346-20150106-D00007.png"
+                },
+                {
+                  "thumbnail": "8b/6e/32/515fd8033e67a8/US08928346-20150106-D00008.png",
+                  "full": "21/69/74/5aeee40a18ded9/US08928346-20150106-D00008.png"
+                },
+                {
+                  "thumbnail": "a3/47/e9/e98c9630a32c7f/US08928346-20150106-D00009.png",
+                  "full": "ae/43/9a/091c104d0465d2/US08928346-20150106-D00009.png"
+                },
+                {
+                  "thumbnail": "55/bb/aa/c51b5464724814/US08928346-20150106-D00010.png",
+                  "full": "8d/a1/5f/ab25f326fa4835/US08928346-20150106-D00010.png"
+                },
+                {
+                  "thumbnail": "4d/47/2f/80644658c9f097/US08928346-20150106-D00011.png",
+                  "full": "9e/24/57/7d85a4c05032bb/US08928346-20150106-D00011.png"
+                },
+                {
+                  "thumbnail": "67/5c/94/5d0c554f161dc7/US08928346-20150106-D00012.png",
+                  "full": "7f/84/92/bbb7cb5fc750ce/US08928346-20150106-D00012.png"
+                },
+                {
+                  "thumbnail": "38/1e/1a/777904b58f16dd/US08928346-20150106-D00013.png",
+                  "full": "ca/47/40/ddee57f442970d/US08928346-20150106-D00013.png"
+                },
+                {
+                  "thumbnail": "9b/91/e2/4efbcf07321f2a/US08928346-20150106-D00014.png",
+                  "full": "66/17/8b/6dd72decd79927/US08928346-20150106-D00014.png"
+                },
+                {
+                  "thumbnail": "a4/7a/db/7aa49cbfb1f62d/US08928346-20150106-D00015.png",
+                  "full": "74/ab/e3/e3a9791cdf03e8/US08928346-20150106-D00015.png"
+                }
+              ],
+              "family_metadata": {
+                "aggregated": {
+                  "country_status": [
+                    {
+                      "country_code": "WO",
+                      "best_patent_stage": {
+                        "state": "NOT_ACTIVE"
+                      }
+                    },
+                    {
+                      "country_code": "EP",
+                      "best_patent_stage": {
+                        "state": "ACTIVE"
+                      }
+                    },
+                    {
+                      "country_code": "US",
+                      "best_patent_stage": {
+                        "state": "ACTIVE"
+                      }
+                    },
+                    {
+                      "country_code": "CN",
+                      "best_patent_stage": {
+                        "state": "ACTIVE"
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "is_similar_document": true,
+            "entity_matches": {
+              "additional": 0
+            },
+            "measure_matches": {}
+          },
+          {
+            "id": "patent/US10948540B2/en",
+            "rank": 6,
+            "patent": {
+              "title": " Integrated protocol analyzer configured within automated <b>test</b> equipment (ate) &hellip;",
+              "snippet": " a system controller for controlling a <b>test</b> program for testing a plurality of DUTs; a plurality of modules coupled to the system controller and operable to interface with and <b>test</b> the plurality of DUTs, wherein each module comprises a site module board, and wherein each site module board comprises:",
+              "priority_date": "2018-07-27",
+              "filing_date": "2019-07-24",
+              "grant_date": "2021-03-16",
+              "publication_date": "2021-03-16",
+              "inventor": "Jesse HOBBS",
+              "assignee": "Advantest Corporation",
+              "publication_number": "US10948540B2",
+              "language": "en",
+              "thumbnail": "63/40/cc/e829f002e99c99/US10948540-20210316-D00000.png",
+              "pdf": "e7/1e/03/83d942857c10f1/US10948540.pdf",
+              "figures": [
+                {
+                  "thumbnail": "23/30/d5/28c5236cae9af1/US10948540-20210316-D00000.png",
+                  "full": "02/28/e4/7a4886f7e5fec8/US10948540-20210316-D00000.png"
+                },
+                {
+                  "thumbnail": "a9/4a/ba/9326acc1c0c46b/US10948540-20210316-D00001.png",
+                  "full": "91/29/ff/228ff6121e0c4f/US10948540-20210316-D00001.png"
+                },
+                {
+                  "thumbnail": "7d/ca/cd/4185f739806831/US10948540-20210316-D00002.png",
+                  "full": "b9/e5/d3/684ab8cff9f7f4/US10948540-20210316-D00002.png"
+                },
+                {
+                  "thumbnail": "2e/04/32/79f877bcd47352/US10948540-20210316-D00003.png",
+                  "full": "e5/17/16/85ea825b655b03/US10948540-20210316-D00003.png"
+                },
+                {
+                  "thumbnail": "71/33/1a/24fa6bc82c8720/US10948540-20210316-D00004.png",
+                  "full": "5a/24/7f/ac3b7b4dd62d70/US10948540-20210316-D00004.png"
+                },
+                {
+                  "thumbnail": "49/98/d8/6cd8491b1db08f/US10948540-20210316-D00005.png",
+                  "full": "c0/29/33/0de85a0cfb0a92/US10948540-20210316-D00005.png"
+                },
+                {
+                  "thumbnail": "69/6f/0b/08cba350b028aa/US10948540-20210316-D00006.png",
+                  "full": "19/94/68/a6b8315e6db66d/US10948540-20210316-D00006.png"
+                },
+                {
+                  "thumbnail": "4c/58/c2/71303362205890/US10948540-20210316-D00007.png",
+                  "full": "0a/04/ac/3cea3e44db94cb/US10948540-20210316-D00007.png"
+                },
+                {
+                  "thumbnail": "79/1e/82/bd784216f83ea8/US10948540-20210316-D00008.png",
+                  "full": "7d/e1/0c/c960dbc98cfa1b/US10948540-20210316-D00008.png"
+                }
+              ],
+              "family_metadata": {
+                "aggregated": {
+                  "country_status": [
+                    {
+                      "country_code": "US",
+                      "best_patent_stage": {
+                        "state": "ACTIVE"
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "is_similar_document": true,
+            "entity_matches": {
+              "additional": 0
+            },
+            "measure_matches": {}
+          },
+          {
+            "id": "patent/CN119269856A/en",
+            "rank": 7,
+            "patent": {
+              "title": " Wafer testing system and method",
+              "snippet": " The probe card is used for enabling the signal switch to select a corresponding target mode based on the target mode <b>test</b> instruction so as to acquire a <b>test</b> signal corresponding to the wafer device to be tested, and sending the <b>test</b> signal to the <b>test</b> device so as to obtain <b>test</b> data of the wafer &hellip;",
+              "priority_date": "2024-12-06",
+              "filing_date": "2024-12-06",
+              "publication_date": "2025-01-07",
+              "inventor": "卢新艳",
+              "assignee": "河北美泰电子科技有限公司",
+              "publication_number": "CN119269856A",
+              "language": "en",
+              "thumbnail": "",
+              "pdf": "f6/db/fb/a4e73149c9d194/CN119269856A.pdf",
+              "family_metadata": {
+                "aggregated": {
+                  "country_status": [
+                    {
+                      "country_code": "CN",
+                      "best_patent_stage": {
+                        "state": "ACTIVE"
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "is_similar_document": true,
+            "entity_matches": {
+              "additional": 0
+            },
+            "measure_matches": {}
+          },
+          {
+            "id": "patent/TWM605622U/en",
+            "rank": 8,
+            "patent": {
+              "title": " Mixed signal analysis system capable of simultaneously detecting multiple sets &hellip;",
+              "snippet": " After the signal logic analysis device receives the mixed signals of multiple channels, it then analyzes the trigger waveform results of the multiple mixed signals through a signal detection device to generate a <b>test</b> report information for the user to view the <b>test</b> report information and inspect &hellip;",
+              "priority_date": "2020-07-30",
+              "filing_date": "2020-07-30",
+              "publication_date": "2020-12-21",
+              "inventor": "李純清",
+              "assignee": "皇晶科技股份有限公司",
+              "publication_number": "TWM605622U",
+              "language": "en",
+              "thumbnail": "40/16/b3/dee0f337acc8b6/109209840-A0305-03-0001-1.png",
+              "pdf": "01/d3/b6/d0a1e958aa551d/TWM605622U.pdf",
+              "figures": [
+                {
+                  "thumbnail": "61/16/f0/68e62f4d0b56c8/109209840-A0305-03-0001-1.png",
+                  "full": "34/bb/ec/39032e2194ae07/109209840-A0305-03-0001-1.png"
+                },
+                {
+                  "thumbnail": "ed/17/99/8c6f501aa62f2a/109209840-A0305-03-0002-2.png",
+                  "full": "ea/2c/24/2c35afd48f0419/109209840-A0305-03-0002-2.png"
+                },
+                {
+                  "thumbnail": "fb/fb/34/54722fbadf229f/109209840-A0305-03-0003-3.png",
+                  "full": "11/68/96/ffe5976675f1a8/109209840-A0305-03-0003-3.png"
+                },
+                {
+                  "thumbnail": "2e/bc/97/9710c4cf3afcaf/109209840-A0305-03-0004-4.png",
+                  "full": "0f/ae/cf/f442c7ea6c430d/109209840-A0305-03-0004-4.png"
+                },
+                {
+                  "thumbnail": "4f/7f/3c/7952d334a7a54f/109209840-A0305-03-0005-5.png",
+                  "full": "0d/bd/27/9af83fc138ad44/109209840-A0305-03-0005-5.png"
+                },
+                {
+                  "thumbnail": "fa/ff/c4/7384c6cb93cd4f/109209840-A0305-03-0006-6.png",
+                  "full": "23/30/1c/e4fd5b78ad2b6c/109209840-A0305-03-0006-6.png"
+                }
+              ],
+              "family_metadata": {
+                "aggregated": {
+                  "country_status": [
+                    {
+                      "country_code": "TW",
+                      "best_patent_stage": {
+                        "state": "UNKNOWN"
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "is_similar_document": true,
+            "entity_matches": {
+              "additional": 0
+            },
+            "measure_matches": {}
+          },
+          {
+            "id": "patent/US7908532B2/en",
+            "rank": 9,
+            "patent": {
+              "title": " Automated system and processing for expedient diagnosis of broken shift &hellip;",
+              "snippet": " (a) starting; (b) applying a plurality of Logic Built-In Self-<b>Test</b> (LBIST) <b>test</b> pattern sets to a scan chain using an IEEE 1149.1 compatible Joint <b>Test</b> Action Group (JTAG)) functional <b>test</b> function/exercisor circuit coupled to said scan chain using LBIST flavors; (c) collecting scan fail data &hellip;",
+              "priority_date": "2008-02-16",
+              "filing_date": "2008-02-16",
+              "grant_date": "2011-03-15",
+              "publication_date": "2011-03-15",
+              "inventor": "Joseph Eckelman",
+              "assignee": "International Business Machines Corporation",
+              "publication_number": "US7908532B2",
+              "language": "en",
+              "thumbnail": "b3/34/17/985cea68241f03/US07908532-20110315-D00000.png",
+              "pdf": "ee/ab/8a/e8f32e09a82f07/US7908532.pdf",
+              "figures": [
+                {
+                  "thumbnail": "2c/32/cb/d4b3dc77b8d44d/US07908532-20110315-D00000.png",
+                  "full": "29/f9/79/4676a063ac652a/US07908532-20110315-D00000.png"
+                },
+                {
+                  "thumbnail": "61/e3/80/696d0173a442b0/US07908532-20110315-D00001.png",
+                  "full": "6b/b7/c4/55363ef702231a/US07908532-20110315-D00001.png"
+                },
+                {
+                  "thumbnail": "2f/db/1b/17d296e55d9571/US07908532-20110315-D00002.png",
+                  "full": "07/c2/32/c9d3944b7f16fe/US07908532-20110315-D00002.png"
+                },
+                {
+                  "thumbnail": "6b/09/de/7379402eeaf65b/US07908532-20110315-D00003.png",
+                  "full": "87/f7/e4/b8b2ae46b49a88/US07908532-20110315-D00003.png"
+                },
+                {
+                  "thumbnail": "30/b4/54/edfa639ae37d24/US07908532-20110315-D00004.png",
+                  "full": "20/92/16/6969d63f545ce1/US07908532-20110315-D00004.png"
+                },
+                {
+                  "thumbnail": "e9/3c/b4/493d0f22b06ec7/US07908532-20110315-D00005.png",
+                  "full": "4d/c7/fa/83b7eeaf805474/US07908532-20110315-D00005.png"
+                },
+                {
+                  "thumbnail": "ba/b9/56/88471775ad2996/US07908532-20110315-D00006.png",
+                  "full": "84/a7/69/be235d57f669e5/US07908532-20110315-D00006.png"
+                },
+                {
+                  "thumbnail": "e9/26/e8/650db8c396648a/US07908532-20110315-D00007.png",
+                  "full": "69/ee/9f/b5f8249872a114/US07908532-20110315-D00007.png"
+                }
+              ],
+              "family_metadata": {
+                "aggregated": {
+                  "country_status": [
+                    {
+                      "country_code": "US",
+                      "best_patent_stage": {
+                        "state": "ACTIVE"
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "is_similar_document": true,
+            "entity_matches": {
+              "additional": 0
+            },
+            "measure_matches": {}
+          }
+        ]
+      }
+    ],
+    "chem_exhausted": false,
+    "summary": {
+      "assignee": [
+        {
+          "key": "Total",
+          "value": 1000,
+          "frequency": [
+            {
+              "key": "2025-2028",
+              "value": 43
+            },
+            {
+              "key": "2022-2025",
+              "value": 593
+            },
+            {
+              "key": "2019-2022",
+              "value": 438
+            },
+            {
+              "key": "2016-2019",
+              "value": 13
+            },
+            {
+              "key": "2013-2016",
+              "value": 7
+            },
+            {
+              "key": "2010-2013",
+              "value": 8
+            },
+            {
+              "key": "2007-2010",
+              "value": 29
+            },
+            {
+              "key": "2004-2007",
+              "value": 30
+            },
+            {
+              "key": "2001-2004",
+              "value": 42
+            },
+            {
+              "key": "1998-2001",
+              "value": 46
+            },
+            {
+              "key": "1995-1998",
+              "value": 39
+            },
+            {
+              "key": "1992-1995",
+              "value": 20
+            },
+            {
+              "key": "1989-1992",
+              "value": 29
+            },
+            {
+              "key": "1986-1989",
+              "value": 14
+            },
+            {
+              "key": "1983-1986",
+              "value": 5
+            },
+            {
+              "key": "1980-1983",
+              "value": 3
+            },
+            {
+              "key": "1977-1980",
+              "value": 2
+            },
+            {
+              "key": "1974-1977",
+              "value": 1
+            },
+            {
+              "key": "1968-1971",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "key": "The Procter & Gamble Company",
+          "value": 20,
+          "frequency": [
+            {
+              "key": "2025-2028",
+              "value": 1
+            },
+            {
+              "key": "2022-2025",
+              "value": 17
+            },
+            {
+              "key": "2019-2022",
+              "value": 10
+            }
+          ]
+        },
+        {
+          "key": "International Business Machines Corporation",
+          "value": 13,
+          "frequency": [
+            {
+              "key": "2022-2025",
+              "value": 1
+            },
+            {
+              "key": "2019-2022",
+              "value": 5
+            },
+            {
+              "key": "2010-2013",
+              "value": 1
+            },
+            {
+              "key": "2007-2010",
+              "value": 5
+            },
+            {
+              "key": "2001-2004",
+              "value": 2
+            },
+            {
+              "key": "1998-2001",
+              "value": 1
+            },
+            {
+              "key": "1992-1995",
+              "value": 1
+            },
+            {
+              "key": "1989-1992",
+              "value": 1
+            },
+            {
+              "key": "1986-1989",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "key": "日本電気株式会社",
+          "value": 12,
+          "frequency": [
+            {
+              "key": "1998-2001",
+              "value": 4
+            },
+            {
+              "key": "1995-1998",
+              "value": 5
+            },
+            {
+              "key": "1992-1995",
+              "value": 2
+            },
+            {
+              "key": "1989-1992",
+              "value": 2
+            },
+            {
+              "key": "1986-1989",
+              "value": 2
+            },
+            {
+              "key": "1983-1986",
+              "value": 2
+            }
+          ]
+        },
+        {
+          "key": "Nec Corp",
+          "value": 10,
+          "frequency": [
+            {
+              "key": "1998-2001",
+              "value": 3
+            },
+            {
+              "key": "1995-1998",
+              "value": 4
+            },
+            {
+              "key": "1992-1995",
+              "value": 1
+            },
+            {
+              "key": "1989-1992",
+              "value": 2
+            },
+            {
+              "key": "1986-1989",
+              "value": 2
+            },
+            {
+              "key": "1983-1986",
+              "value": 2
+            }
+          ]
+        },
+        {
+          "key": "삼성전자주식회사",
+          "value": 10,
+          "frequency": [
+            {
+              "key": "2019-2022",
+              "value": 2
+            },
+            {
+              "key": "2004-2007",
+              "value": 4
+            },
+            {
+              "key": "2001-2004",
+              "value": 2
+            },
+            {
+              "key": "1998-2001",
+              "value": 2
+            },
+            {
+              "key": "1995-1998",
+              "value": 4
+            }
+          ]
+        },
+        {
+          "key": "Nvidia Corporation",
+          "value": 9,
+          "frequency": [
+            {
+              "key": "2022-2025",
+              "value": 12
+            },
+            {
+              "key": "2019-2022",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "key": "Abbott Diabetes Care Inc.",
+          "value": 8,
+          "frequency": [
+            {
+              "key": "2022-2025",
+              "value": 9
+            },
+            {
+              "key": "2019-2022",
+              "value": 2
+            }
+          ]
+        },
+        {
+          "key": "Matsushita Electric Ind Co Ltd",
+          "value": 7,
+          "frequency": [
+            {
+              "key": "2001-2004",
+              "value": 4
+            },
+            {
+              "key": "1998-2001",
+              "value": 2
+            },
+            {
+              "key": "1995-1998",
+              "value": 2
+            },
+            {
+              "key": "1989-1992",
+              "value": 2
+            }
+          ]
+        },
+        {
+          "key": "Mitsubishi Electric Corp",
+          "value": 7,
+          "frequency": [
+            {
+              "key": "2001-2004",
+              "value": 1
+            },
+            {
+              "key": "1998-2001",
+              "value": 3
+            },
+            {
+              "key": "1995-1998",
+              "value": 1
+            },
+            {
+              "key": "1989-1992",
+              "value": 3
+            },
+            {
+              "key": "1986-1989",
+              "value": 1
+            },
+            {
+              "key": "1983-1986",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "key": "三菱電機株式会社",
+          "value": 7,
+          "frequency": [
+            {
+              "key": "2001-2004",
+              "value": 1
+            },
+            {
+              "key": "1998-2001",
+              "value": 3
+            },
+            {
+              "key": "1995-1998",
+              "value": 1
+            },
+            {
+              "key": "1989-1992",
+              "value": 4
+            },
+            {
+              "key": "1986-1989",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "key": "松下電器産業株式会社",
+          "value": 7,
+          "frequency": [
+            {
+              "key": "2001-2004",
+              "value": 4
+            },
+            {
+              "key": "1998-2001",
+              "value": 2
+            },
+            {
+              "key": "1995-1998",
+              "value": 2
+            },
+            {
+              "key": "1989-1992",
+              "value": 2
+            }
+          ]
+        },
+        {
+          "key": "Amazon Technologies, Inc.",
+          "value": 6,
+          "frequency": [
+            {
+              "key": "2022-2025",
+              "value": 4
+            },
+            {
+              "key": "2019-2022",
+              "value": 5
+            }
+          ]
+        },
+        {
+          "key": "コーニング インコーポレイテッド",
+          "value": 5,
+          "frequency": [
+            {
+              "key": "2022-2025",
+              "value": 4
+            },
+            {
+              "key": "2019-2022",
+              "value": 3
+            }
+          ]
+        },
+        {
+          "key": "Bertec Corporation",
+          "value": 5,
+          "frequency": [
+            {
+              "key": "2022-2025",
+              "value": 1
+            },
+            {
+              "key": "2019-2022",
+              "value": 7
+            }
+          ]
+        },
+        {
+          "key": "Mitek Systems, Inc.",
+          "value": 5,
+          "frequency": [
+            {
+              "key": "2022-2025",
+              "value": 5
+            },
+            {
+              "key": "2019-2022",
+              "value": 2
+            }
+          ]
+        },
+        {
+          "key": "株式会社日立製作所",
+          "value": 5,
+          "frequency": [
+            {
+              "key": "1998-2001",
+              "value": 2
+            },
+            {
+              "key": "1995-1998",
+              "value": 2
+            },
+            {
+              "key": "1992-1995",
+              "value": 1
+            },
+            {
+              "key": "1986-1989",
+              "value": 2
+            }
+          ]
+        },
+        {
+          "key": "Samsung Electronics Co., Ltd.",
+          "value": 5,
+          "frequency": [
+            {
+              "key": "2022-2025",
+              "value": 1
+            },
+            {
+              "key": "2019-2022",
+              "value": 5
+            },
+            {
+              "key": "2007-2010",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "key": "Hitachi Ltd",
+          "value": 5,
+          "frequency": [
+            {
+              "key": "1998-2001",
+              "value": 2
+            },
+            {
+              "key": "1995-1998",
+              "value": 2
+            },
+            {
+              "key": "1992-1995",
+              "value": 1
+            },
+            {
+              "key": "1986-1989",
+              "value": 2
+            }
+          ]
+        },
+        {
+          "key": "Intel Corporation",
+          "value": 5,
+          "frequency": [
+            {
+              "key": "2022-2025",
+              "value": 2
+            },
+            {
+              "key": "2019-2022",
+              "value": 4
+            },
+            {
+              "key": "1998-2001",
+              "value": 1
+            }
+          ]
+        }
+      ],
+      "inventor": [
+        {
+          "key": "Total",
+          "value": 1000,
+          "frequency": [
+            {
+              "key": "2025-2028",
+              "value": 43
+            },
+            {
+              "key": "2022-2025",
+              "value": 593
+            },
+            {
+              "key": "2019-2022",
+              "value": 438
+            },
+            {
+              "key": "2016-2019",
+              "value": 13
+            },
+            {
+              "key": "2013-2016",
+              "value": 7
+            },
+            {
+              "key": "2010-2013",
+              "value": 8
+            },
+            {
+              "key": "2007-2010",
+              "value": 29
+            },
+            {
+              "key": "2004-2007",
+              "value": 30
+            },
+            {
+              "key": "2001-2004",
+              "value": 42
+            },
+            {
+              "key": "1998-2001",
+              "value": 46
+            },
+            {
+              "key": "1995-1998",
+              "value": 39
+            },
+            {
+              "key": "1992-1995",
+              "value": 20
+            },
+            {
+              "key": "1989-1992",
+              "value": 29
+            },
+            {
+              "key": "1986-1989",
+              "value": 14
+            },
+            {
+              "key": "1983-1986",
+              "value": 5
+            },
+            {
+              "key": "1980-1983",
+              "value": 3
+            },
+            {
+              "key": "1977-1980",
+              "value": 2
+            },
+            {
+              "key": "1974-1977",
+              "value": 1
+            },
+            {
+              "key": "1968-1971",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "key": "John Burgess",
+          "value": 8,
+          "frequency": [
+            {
+              "key": "2022-2025",
+              "value": 10
+            },
+            {
+              "key": "2019-2022",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "key": "Paul Thomas Weisman",
+          "value": 5,
+          "frequency": [
+            {
+              "key": "2025-2028",
+              "value": 1
+            },
+            {
+              "key": "2022-2025",
+              "value": 4
+            },
+            {
+              "key": "2019-2022",
+              "value": 3
+            }
+          ]
+        },
+        {
+          "key": "Necip Berme",
+          "value": 5,
+          "frequency": [
+            {
+              "key": "2022-2025",
+              "value": 1
+            },
+            {
+              "key": "2019-2022",
+              "value": 7
+            }
+          ]
+        },
+        {
+          "key": "Gregory Muthler",
+          "value": 4,
+          "frequency": [
+            {
+              "key": "2022-2025",
+              "value": 6
+            }
+          ]
+        },
+        {
+          "key": "Samuli Laine",
+          "value": 4,
+          "frequency": [
+            {
+              "key": "2022-2025",
+              "value": 5
+            },
+            {
+              "key": "2019-2022",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "key": "Tero Karras",
+          "value": 4,
+          "frequency": [
+            {
+              "key": "2022-2025",
+              "value": 5
+            },
+            {
+              "key": "2019-2022",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "key": "William Parsons Newhall, Jr.",
+          "value": 4,
+          "frequency": [
+            {
+              "key": "2022-2025",
+              "value": 5
+            },
+            {
+              "key": "2019-2022",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "key": "Scott Farris",
+          "value": 3,
+          "frequency": [
+            {
+              "key": "2022-2025",
+              "value": 5
+            }
+          ]
+        },
+        {
+          "key": "Praduman Jain",
+          "value": 3,
+          "frequency": [
+            {
+              "key": "2019-2022",
+              "value": 5
+            }
+          ]
+        },
+        {
+          "key": "Ronald Charles BABICH, JR.",
+          "value": 3,
+          "frequency": [
+            {
+              "key": "2022-2025",
+              "value": 4
+            },
+            {
+              "key": "2019-2022",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "key": "マリー スミス シャーリーン",
+          "value": 3,
+          "frequency": [
+            {
+              "key": "2022-2025",
+              "value": 2
+            },
+            {
+              "key": "2019-2022",
+              "value": 3
+            }
+          ]
+        },
+        {
+          "key": "Blake Konrardy",
+          "value": 3,
+          "frequency": [
+            {
+              "key": "2022-2025",
+              "value": 5
+            }
+          ]
+        },
+        {
+          "key": "Dave Klein",
+          "value": 3,
+          "frequency": [
+            {
+              "key": "2019-2022",
+              "value": 5
+            }
+          ]
+        },
+        {
+          "key": "Ignacio Llamas",
+          "value": 3,
+          "frequency": [
+            {
+              "key": "2022-2025",
+              "value": 4
+            },
+            {
+              "key": "2019-2022",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "key": "Scott T. Christensen",
+          "value": 3,
+          "frequency": [
+            {
+              "key": "2022-2025",
+              "value": 5
+            }
+          ]
+        },
+        {
+          "key": "Timothy C. Dunn",
+          "value": 3,
+          "frequency": [
+            {
+              "key": "2022-2025",
+              "value": 4
+            },
+            {
+              "key": "2019-2022",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "key": "John Allen Manifold",
+          "value": 3,
+          "frequency": [
+            {
+              "key": "2022-2025",
+              "value": 3
+            },
+            {
+              "key": "2019-2022",
+              "value": 2
+            }
+          ]
+        },
+        {
+          "key": "Richard P. Rava",
+          "value": 3,
+          "frequency": [
+            {
+              "key": "2022-2025",
+              "value": 3
+            },
+            {
+              "key": "2019-2022",
+              "value": 2
+            }
+          ]
+        },
+        {
+          "key": "Josh Schilling",
+          "value": 3,
+          "frequency": [
+            {
+              "key": "2019-2022",
+              "value": 5
+            }
+          ]
+        }
+      ],
+      "cpc": [
+        {
+          "key": "Total",
+          "value": 1000,
+          "frequency": [
+            {
+              "key": "2025-2028",
+              "value": 43
+            },
+            {
+              "key": "2022-2025",
+              "value": 593
+            },
+            {
+              "key": "2019-2022",
+              "value": 438
+            },
+            {
+              "key": "2016-2019",
+              "value": 13
+            },
+            {
+              "key": "2013-2016",
+              "value": 7
+            },
+            {
+              "key": "2010-2013",
+              "value": 8
+            },
+            {
+              "key": "2007-2010",
+              "value": 29
+            },
+            {
+              "key": "2004-2007",
+              "value": 30
+            },
+            {
+              "key": "2001-2004",
+              "value": 42
+            },
+            {
+              "key": "1998-2001",
+              "value": 46
+            },
+            {
+              "key": "1995-1998",
+              "value": 39
+            },
+            {
+              "key": "1992-1995",
+              "value": 20
+            },
+            {
+              "key": "1989-1992",
+              "value": 29
+            },
+            {
+              "key": "1986-1989",
+              "value": 14
+            },
+            {
+              "key": "1983-1986",
+              "value": 5
+            },
+            {
+              "key": "1980-1983",
+              "value": 3
+            },
+            {
+              "key": "1977-1980",
+              "value": 2
+            },
+            {
+              "key": "1974-1977",
+              "value": 1
+            },
+            {
+              "key": "1968-1971",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "key": "G06F",
+          "value": 212,
+          "frequency": [
+            {
+              "key": "2025-2028",
+              "value": 6
+            },
+            {
+              "key": "2022-2025",
+              "value": 133
+            },
+            {
+              "key": "2019-2022",
+              "value": 128
+            },
+            {
+              "key": "2016-2019",
+              "value": 1
+            },
+            {
+              "key": "2007-2010",
+              "value": 1
+            },
+            {
+              "key": "2004-2007",
+              "value": 4
+            },
+            {
+              "key": "2001-2004",
+              "value": 2
+            },
+            {
+              "key": "1998-2001",
+              "value": 1
+            },
+            {
+              "key": "1995-1998",
+              "value": 3
+            },
+            {
+              "key": "1992-1995",
+              "value": 4
+            },
+            {
+              "key": "1989-1992",
+              "value": 3
+            },
+            {
+              "key": "1986-1989",
+              "value": 1
+            },
+            {
+              "key": "1983-1986",
+              "value": 3
+            }
+          ]
+        },
+        {
+          "key": "G01R",
+          "value": 200,
+          "frequency": [
+            {
+              "key": "2025-2028",
+              "value": 9
+            },
+            {
+              "key": "2022-2025",
+              "value": 67
+            },
+            {
+              "key": "2019-2022",
+              "value": 48
+            },
+            {
+              "key": "2016-2019",
+              "value": 10
+            },
+            {
+              "key": "2013-2016",
+              "value": 5
+            },
+            {
+              "key": "2010-2013",
+              "value": 5
+            },
+            {
+              "key": "2007-2010",
+              "value": 24
+            },
+            {
+              "key": "2004-2007",
+              "value": 24
+            },
+            {
+              "key": "2001-2004",
+              "value": 25
+            },
+            {
+              "key": "1998-2001",
+              "value": 20
+            },
+            {
+              "key": "1995-1998",
+              "value": 14
+            },
+            {
+              "key": "1992-1995",
+              "value": 8
+            },
+            {
+              "key": "1989-1992",
+              "value": 5
+            },
+            {
+              "key": "1986-1989",
+              "value": 4
+            },
+            {
+              "key": "1980-1983",
+              "value": 2
+            },
+            {
+              "key": "1977-1980",
+              "value": 1
+            },
+            {
+              "key": "1974-1977",
+              "value": 1
+            },
+            {
+              "key": "1968-1971",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "key": "G01N",
+          "value": 143,
+          "frequency": [
+            {
+              "key": "2025-2028",
+              "value": 8
+            },
+            {
+              "key": "2022-2025",
+              "value": 103
+            },
+            {
+              "key": "2019-2022",
+              "value": 82
+            },
+            {
+              "key": "2001-2004",
+              "value": 1
+            },
+            {
+              "key": "1998-2001",
+              "value": 1
+            },
+            {
+              "key": "1992-1995",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "key": "A61B",
+          "value": 123,
+          "frequency": [
+            {
+              "key": "2025-2028",
+              "value": 5
+            },
+            {
+              "key": "2022-2025",
+              "value": 107
+            },
+            {
+              "key": "2019-2022",
+              "value": 56
+            }
+          ]
+        },
+        {
+          "key": "G16H",
+          "value": 107,
+          "frequency": [
+            {
+              "key": "2025-2028",
+              "value": 9
+            },
+            {
+              "key": "2022-2025",
+              "value": 88
+            },
+            {
+              "key": "2019-2022",
+              "value": 50
+            }
+          ]
+        },
+        {
+          "key": "H04L",
+          "value": 79,
+          "frequency": [
+            {
+              "key": "2025-2028",
+              "value": 3
+            },
+            {
+              "key": "2022-2025",
+              "value": 57
+            },
+            {
+              "key": "2019-2022",
+              "value": 48
+            },
+            {
+              "key": "2001-2004",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "key": "G06N",
+          "value": 77,
+          "frequency": [
+            {
+              "key": "2025-2028",
+              "value": 5
+            },
+            {
+              "key": "2022-2025",
+              "value": 52
+            },
+            {
+              "key": "2019-2022",
+              "value": 47
+            },
+            {
+              "key": "2016-2019",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "key": "A61K",
+          "value": 63,
+          "frequency": [
+            {
+              "key": "2025-2028",
+              "value": 4
+            },
+            {
+              "key": "2022-2025",
+              "value": 47
+            },
+            {
+              "key": "2019-2022",
+              "value": 35
+            }
+          ]
+        },
+        {
+          "key": "G06Q",
+          "value": 59,
+          "frequency": [
+            {
+              "key": "2025-2028",
+              "value": 1
+            },
+            {
+              "key": "2022-2025",
+              "value": 48
+            },
+            {
+              "key": "2019-2022",
+              "value": 32
+            }
+          ]
+        },
+        {
+          "key": "C12Q",
+          "value": 58,
+          "frequency": [
+            {
+              "key": "2025-2028",
+              "value": 2
+            },
+            {
+              "key": "2022-2025",
+              "value": 47
+            },
+            {
+              "key": "2019-2022",
+              "value": 31
+            }
+          ]
+        },
+        {
+          "key": "G06T",
+          "value": 54,
+          "frequency": [
+            {
+              "key": "2025-2028",
+              "value": 3
+            },
+            {
+              "key": "2022-2025",
+              "value": 44
+            },
+            {
+              "key": "2019-2022",
+              "value": 26
+            },
+            {
+              "key": "2013-2016",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "key": "A61P",
+          "value": 52,
+          "frequency": [
+            {
+              "key": "2025-2028",
+              "value": 4
+            },
+            {
+              "key": "2022-2025",
+              "value": 40
+            },
+            {
+              "key": "2019-2022",
+              "value": 28
+            }
+          ]
+        },
+        {
+          "key": "G06V",
+          "value": 44,
+          "frequency": [
+            {
+              "key": "2025-2028",
+              "value": 2
+            },
+            {
+              "key": "2022-2025",
+              "value": 37
+            },
+            {
+              "key": "2019-2022",
+              "value": 21
+            }
+          ]
+        },
+        {
+          "key": "G16B",
+          "value": 35,
+          "frequency": [
+            {
+              "key": "2025-2028",
+              "value": 3
+            },
+            {
+              "key": "2022-2025",
+              "value": 30
+            },
+            {
+              "key": "2019-2022",
+              "value": 15
+            }
+          ]
+        },
+        {
+          "key": "Y02A",
+          "value": 33,
+          "frequency": [
+            {
+              "key": "2025-2028",
+              "value": 3
+            },
+            {
+              "key": "2022-2025",
+              "value": 23
+            },
+            {
+              "key": "2019-2022",
+              "value": 19
+            }
+          ]
+        },
+        {
+          "key": "H04W",
+          "value": 32,
+          "frequency": [
+            {
+              "key": "2025-2028",
+              "value": 1
+            },
+            {
+              "key": "2022-2025",
+              "value": 25
+            },
+            {
+              "key": "2019-2022",
+              "value": 17
+            },
+            {
+              "key": "1995-1998",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "key": "B01L",
+          "value": 30,
+          "frequency": [
+            {
+              "key": "2025-2028",
+              "value": 1
+            },
+            {
+              "key": "2022-2025",
+              "value": 29
+            },
+            {
+              "key": "2019-2022",
+              "value": 11
+            }
+          ]
+        },
+        {
+          "key": "G05B",
+          "value": 30,
+          "frequency": [
+            {
+              "key": "2022-2025",
+              "value": 14
+            },
+            {
+              "key": "2019-2022",
+              "value": 25
+            },
+            {
+              "key": "2016-2019",
+              "value": 1
+            },
+            {
+              "key": "2010-2013",
+              "value": 1
+            },
+            {
+              "key": "1995-1998",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "key": "C12N",
+          "value": 27,
+          "frequency": [
+            {
+              "key": "2025-2028",
+              "value": 1
+            },
+            {
+              "key": "2022-2025",
+              "value": 21
+            },
+            {
+              "key": "2019-2022",
+              "value": 15
+            }
+          ]
+        }
+      ]
+    },
+    "landscape": {
+      "related_landscapes": [
+        {
+          "name": "Engineering & Computer Science",
+          "landscape_type": "AREA"
+        },
+        {
+          "name": "Physics & Mathematics",
+          "landscape_type": "AREA"
+        },
+        {
+          "name": "General Physics & Mathematics",
+          "landscape_type": "AREA"
+        }
+      ]
+    }
+  }
+}

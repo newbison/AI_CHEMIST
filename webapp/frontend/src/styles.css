@@ -1847,3 +1847,21 @@
   padding: 0.3rem 0;
   border-bottom: 1px solid #f0f0f0;
 }
+
+.score-high { background: #d4edda; color: #155724; }
+.score-mid { background: #fff3cd; color: #856404; }
+.score-low { background: #f8d7da; color: #721c24; }
+
+.patent-match-reasons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin: 0.25rem 0;
+}
+.patent-match-reason {
+  font-size: 0.7rem;
+  padding: 0.1rem 0.4rem;
+  border-radius: 3px;
+  background: #f0f0f0;
+  color: #333;
+}

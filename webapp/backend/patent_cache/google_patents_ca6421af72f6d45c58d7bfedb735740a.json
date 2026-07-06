@@ -1,0 +1,1816 @@
+{
+  "results": {
+    "total_num_results": 72,
+    "total_num_pages": 8,
+    "many_results": false,
+    "num_page": 0,
+    "cluster": [
+      {
+        "result": [
+          {
+            "id": "patent/US11895923B2/en",
+            "rank": 0,
+            "patent": {
+              "title": " Lead-free <b>piezoelectric ceramic</b> sensor material and a preparation method thereof",
+              "snippet": " 6. A lead-free <b>piezoelectric ceramic</b> sensor material produced by the method of claim 1 , wherein following main raw materials in terms of the mass percentage: the barium carbonate 32.8-35.3%, the calcium carbonate 34.4-38.7%, the zirconia 8.5-10.3%, the titanium dioxide 8.6-11.0%, the strontium &hellip;",
+              "priority_date": "2021-04-25",
+              "filing_date": "2021-08-13",
+              "grant_date": "2024-02-06",
+              "publication_date": "2024-02-06",
+              "inventor": "Haojie FANG",
+              "assignee": "Hunan Meicheng Ceramic Technology Co., Ltd",
+              "publication_number": "US11895923B2",
+              "language": "en",
+              "thumbnail": "",
+              "pdf": "d6/27/1e/d83b345612d228/US11895923.pdf",
+              "family_metadata": {
+                "aggregated": {
+                  "country_status": [
+                    {
+                      "country_code": "US",
+                      "best_patent_stage": {
+                        "state": "ACTIVE"
+                      }
+                    },
+                    {
+                      "country_code": "CN",
+                      "best_patent_stage": {
+                        "state": "ACTIVE"
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "is_similar_document": false,
+            "entity_matches": {
+              "additional": 0
+            },
+            "measure_matches": {}
+          },
+          {
+            "id": "patent/US10424721B2/en",
+            "rank": 1,
+            "patent": {
+              "title": " Piezoelectric element, multilayered piezoelectric element, liquid discharge &hellip;",
+              "snippet": " The raw materials for adjusting the molar ratio a, i.e., the molar amount of Ba and Ca in A sites to the molar amount of Ti and Zr in B sites of the <b>piezoelectric ceramic</b> used in the piezoelectric element are not particularly limited. The same effect can be achieved from a Ba compound, a Ca &hellip;",
+              "priority_date": "2011-07-05",
+              "filing_date": "2016-04-13",
+              "grant_date": "2019-09-24",
+              "publication_date": "2019-09-24",
+              "inventor": "Jumpei Hayashi",
+              "assignee": "Canon Kabushiki Kaisha",
+              "publication_number": "US10424721B2",
+              "language": "en",
+              "thumbnail": "a7/db/fc/116827e83b644b/US10424721-20190924-D00000.png",
+              "pdf": "06/13/45/b02a17fd7cf689/US10424721.pdf",
+              "figures": [
+                {
+                  "thumbnail": "44/18/81/77a061ded29c92/US10424721-20190924-D00000.png",
+                  "full": "3a/d4/6b/adc2a3e43fcf93/US10424721-20190924-D00000.png"
+                },
+                {
+                  "thumbnail": "07/dc/d2/82f4bb347a610f/US10424721-20190924-D00001.png",
+                  "full": "2f/45/2f/cdedbd7eac69e6/US10424721-20190924-D00001.png"
+                },
+                {
+                  "thumbnail": "75/74/58/76fba04372afdc/US10424721-20190924-D00002.png",
+                  "full": "13/0e/9d/c4f17e4b2b2e17/US10424721-20190924-D00002.png"
+                },
+                {
+                  "thumbnail": "23/ae/3b/ff1b8e180fc06e/US10424721-20190924-D00003.png",
+                  "full": "b0/ba/e8/60f5cf51cdd8c5/US10424721-20190924-D00003.png"
+                },
+                {
+                  "thumbnail": "98/84/58/336445fb2e91e3/US10424721-20190924-D00004.png",
+                  "full": "a7/9c/16/b6c08821b96ea7/US10424721-20190924-D00004.png"
+                },
+                {
+                  "thumbnail": "24/62/06/f2cba462277210/US10424721-20190924-D00005.png",
+                  "full": "0f/73/9c/ce9f0a48c6ae70/US10424721-20190924-D00005.png"
+                },
+                {
+                  "thumbnail": "63/d2/46/16af985c2ccc2b/US10424721-20190924-D00006.png",
+                  "full": "88/55/9f/0d28fd15d147b4/US10424721-20190924-D00006.png"
+                },
+                {
+                  "thumbnail": "3f/f8/ed/bd046826a77160/US10424721-20190924-D00007.png",
+                  "full": "c5/b3/a6/9b7deb11a68d29/US10424721-20190924-D00007.png"
+                },
+                {
+                  "thumbnail": "2c/d6/75/39320ff63ce257/US10424721-20190924-D00008.png",
+                  "full": "7f/18/8d/4aa9210cc29449/US10424721-20190924-D00008.png"
+                },
+                {
+                  "thumbnail": "85/d9/bd/21c614d37c2240/US10424721-20190924-D00009.png",
+                  "full": "47/22/1a/dd04f61b0e8b1e/US10424721-20190924-D00009.png"
+                },
+                {
+                  "thumbnail": "94/d8/6a/d3d3487bd93baa/US10424721-20190924-D00010.png",
+                  "full": "d9/a7/d5/5058ac1a48e431/US10424721-20190924-D00010.png"
+                }
+              ],
+              "family_metadata": {
+                "aggregated": {
+                  "country_status": [
+                    {
+                      "country_code": "WO",
+                      "best_patent_stage": {
+                        "state": "NOT_ACTIVE"
+                      }
+                    },
+                    {
+                      "country_code": "EP",
+                      "best_patent_stage": {
+                        "state": "ACTIVE"
+                      }
+                    },
+                    {
+                      "country_code": "US",
+                      "best_patent_stage": {
+                        "state": "ACTIVE"
+                      }
+                    },
+                    {
+                      "country_code": "CN",
+                      "best_patent_stage": {
+                        "state": "ACTIVE"
+                      }
+                    },
+                    {
+                      "country_code": "KR",
+                      "best_patent_stage": {
+                        "state": "ACTIVE"
+                      }
+                    },
+                    {
+                      "country_code": "BR",
+                      "best_patent_stage": {
+                        "state": "ACTIVE"
+                      }
+                    },
+                    {
+                      "country_code": "RU",
+                      "best_patent_stage": {
+                        "state": "ACTIVE"
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "is_similar_document": false,
+            "entity_matches": {
+              "additional": 0
+            },
+            "measure_matches": {}
+          },
+          {
+            "id": "patent/EP2251313B1/en",
+            "rank": 2,
+            "patent": {
+              "title": " Non-lead-type piezoelectric material",
+              "snippet": " A lead-free piezoelectric material containing no toxic element, comprising a pseudo-binary solid solution of Ba(Zr 0.2 Ti 0.8 ) O 3-δ% [(Ba 0.7 Ca 0.3 ) TiO 3 ] (wherein δ% = 40 to 60%), (abbreviated as BZT-δ%BCT), wherein the pseudo-binary solution has a morphotropic phase boundary (MPB), wherein δ% is &hellip;",
+              "priority_date": "2008-03-11",
+              "filing_date": "2009-03-10",
+              "grant_date": "2014-07-30",
+              "publication_date": "2014-07-30",
+              "inventor": "Xiaobing Ren",
+              "assignee": "National Institute for Materials Science",
+              "publication_number": "EP2251313B1",
+              "language": "en",
+              "thumbnail": "8f/96/61/36ed56428869a6/imgf0001.png",
+              "pdf": "53/a9/a8/a5dad4a722527d/EP2251313B1.pdf",
+              "figures": [
+                {
+                  "thumbnail": "2c/8d/5f/f846a769230e7c/imgf0001.png",
+                  "full": "98/9c/e4/91e4043f390041/imgf0001.png"
+                },
+                {
+                  "thumbnail": "d4/47/5f/ce9a9f8c743fc6/imgf0002.png",
+                  "full": "bf/d0/a1/c6720cfdeb668a/imgf0002.png"
+                },
+                {
+                  "thumbnail": "ba/bc/7e/32ed5ccb79d32d/imgf0003.png",
+                  "full": "05/ab/8b/9bb31983bc5938/imgf0003.png"
+                },
+                {
+                  "thumbnail": "da/a4/67/90dbec8c395d6e/imgf0004.png",
+                  "full": "f8/08/02/6c0c8d0f24548f/imgf0004.png"
+                },
+                {
+                  "thumbnail": "6b/3a/e8/cba9d8b402e2db/imgf0005.png",
+                  "full": "b4/9b/e5/9520ab7ca19b47/imgf0005.png"
+                }
+              ],
+              "family_metadata": {
+                "aggregated": {
+                  "country_status": [
+                    {
+                      "country_code": "WO",
+                      "best_patent_stage": {
+                        "state": "NOT_ACTIVE"
+                      }
+                    },
+                    {
+                      "country_code": "EP",
+                      "best_patent_stage": {
+                        "state": "ACTIVE"
+                      }
+                    },
+                    {
+                      "country_code": "US",
+                      "best_patent_stage": {
+                        "state": "ACTIVE"
+                      }
+                    },
+                    {
+                      "country_code": "CN",
+                      "best_patent_stage": {
+                        "state": "ACTIVE"
+                      }
+                    },
+                    {
+                      "country_code": "JP",
+                      "best_patent_stage": {
+                        "state": "ACTIVE"
+                      }
+                    },
+                    {
+                      "country_code": "KR",
+                      "best_patent_stage": {
+                        "state": "ACTIVE"
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "is_similar_document": false,
+            "entity_matches": {
+              "additional": 0
+            },
+            "measure_matches": {}
+          },
+          {
+            "id": "patent/CN111318439A/en",
+            "rank": 3,
+            "patent": {
+              "title": " A kind of ultrasonic transducer based on high Curie temperature piezoelectric &hellip;",
+              "snippet": " 1. The ultrasonic transducer based on the high-Curie-temperature piezoelectric material is composed of <b>piezoelectric ceramics</b> (1), a matching material layer (2), a backing material layer (3), a metal shell (4) and a coaxial cable (5), and is characterized in that the <b>piezoelectric ceramics</b> (1) are &hellip;",
+              "priority_date": "2020-03-02",
+              "filing_date": "2020-03-02",
+              "publication_date": "2020-06-23",
+              "inventor": "赵祥永",
+              "assignee": "上海师范大学",
+              "publication_number": "CN111318439A",
+              "language": "en",
+              "thumbnail": "11/a7/4a/ba49560e156cc3/HDA0002397726910000011.png",
+              "pdf": "2e/07/a0/82c86a0c05506a/CN111318439A.pdf",
+              "figures": [
+                {
+                  "thumbnail": "9c/83/4a/f03d0b802bff34/HDA0002397726910000011.png",
+                  "full": "fe/fd/81/0269ede5cbae0c/HDA0002397726910000011.png"
+                },
+                {
+                  "thumbnail": "c5/6b/8f/1e0cbe8cbf83ed/HDA0002397726910000012.png",
+                  "full": "83/8b/ff/270a8de6134eaa/HDA0002397726910000012.png"
+                },
+                {
+                  "thumbnail": "81/ae/e7/3fe20f601b8b8b/HDA0002397726910000021.png",
+                  "full": "fb/27/f2/2774973f6d52d7/HDA0002397726910000021.png"
+                },
+                {
+                  "thumbnail": "4f/07/7c/2ed62632df08af/HDA0002397726910000022.png",
+                  "full": "e3/bf/06/f78e914f8f20fa/HDA0002397726910000022.png"
+                },
+                {
+                  "thumbnail": "cc/44/c8/af4372e2c52a96/HDA0002397726910000031.png",
+                  "full": "95/03/f4/4c3d30872be35f/HDA0002397726910000031.png"
+                },
+                {
+                  "thumbnail": "91/d8/77/ebe1acfaca7034/HDA0002397726910000032.png",
+                  "full": "6c/a6/37/b4dd5b8114d9cb/HDA0002397726910000032.png"
+                }
+              ],
+              "family_metadata": {
+                "aggregated": {
+                  "country_status": [
+                    {
+                      "country_code": "CN",
+                      "best_patent_stage": {
+                        "state": "ACTIVE"
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "is_similar_document": false,
+            "entity_matches": {
+              "additional": 0
+            },
+            "measure_matches": {}
+          },
+          {
+            "id": "patent/CN104205388B/en",
+            "rank": 4,
+            "patent": {
+              "title": " <b>Piezoelectric ceramics, piezoelectric</b> element, jet head liquid, ultrasonic &hellip;",
+              "snippet": " 6. The <b>piezoelectric ceramic</b> according to claim 1 or 2, wherein the manganese content of the first crystal grains is 0.05% by weight or more and 0.40% or less by weight. 7. A piezoelectric element, comprising: first electrode; <b>piezoelectric ceramics</b>; and second electrode, Wherein, the <b>piezoelectric</b> &hellip;",
+              "priority_date": "2012-03-30",
+              "filing_date": "2013-03-26",
+              "grant_date": "2017-03-15",
+              "publication_date": "2017-03-15",
+              "inventor": "岛田干夫",
+              "assignee": "佳能株式会社",
+              "publication_number": "CN104205388B",
+              "language": "en",
+              "thumbnail": "",
+              "pdf": "3d/2f/d2/34e7e4b3bea264/CN104205388B.pdf",
+              "family_metadata": {
+                "aggregated": {
+                  "country_status": [
+                    {
+                      "country_code": "WO",
+                      "best_patent_stage": {
+                        "state": "NOT_ACTIVE"
+                      }
+                    },
+                    {
+                      "country_code": "EP",
+                      "best_patent_stage": {
+                        "state": "ACTIVE"
+                      }
+                    },
+                    {
+                      "country_code": "US",
+                      "best_patent_stage": {
+                        "state": "ACTIVE"
+                      }
+                    },
+                    {
+                      "country_code": "CN",
+                      "best_patent_stage": {
+                        "state": "ACTIVE"
+                      }
+                    },
+                    {
+                      "country_code": "JP",
+                      "best_patent_stage": {
+                        "state": "ACTIVE"
+                      }
+                    },
+                    {
+                      "country_code": "KR",
+                      "best_patent_stage": {
+                        "state": "ACTIVE"
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "is_similar_document": false,
+            "entity_matches": {
+              "additional": 0
+            },
+            "measure_matches": {}
+          },
+          {
+            "id": "patent/US9660175B2/en",
+            "rank": 5,
+            "patent": {
+              "title": " <b>Piezoelectric ceramic</b>, method for manufacturing <b>piezoelectric ceramic,</b> &hellip;",
+              "snippet": " A <b>piezoelectric ceramic</b> contains a main component, Mn as a first auxiliary component, and a second auxiliary component containing at least one element selected from the group consisting of Cu, B, and Si. The main component contains a perovskite metal oxide having the following general formula (1):",
+              "priority_date": "2012-03-30",
+              "filing_date": "2013-03-21",
+              "grant_date": "2017-05-23",
+              "publication_date": "2017-05-23",
+              "inventor": "Hiroshi Saito",
+              "assignee": "Canon Kabushiki Kaisha",
+              "publication_number": "US9660175B2",
+              "language": "en",
+              "thumbnail": "67/88/2d/60452a0f713ea9/US09660175-20170523-D00001.png",
+              "pdf": "3a/29/d4/15b2936ce4cc08/US9660175.pdf",
+              "figures": [
+                {
+                  "thumbnail": "0b/f5/a6/fe436015c987e1/US09660175-20170523-D00001.png",
+                  "full": "fc/73/8f/cd7867f67d7909/US09660175-20170523-D00001.png"
+                },
+                {
+                  "thumbnail": "2c/48/fc/f6eb27859bded3/US09660175-20170523-D00002.png",
+                  "full": "36/c1/da/766f7eddcca4a1/US09660175-20170523-D00002.png"
+                },
+                {
+                  "thumbnail": "28/cd/54/a591262187ba1c/US09660175-20170523-D00003.png",
+                  "full": "8f/cd/78/4f4324bb24b14f/US09660175-20170523-D00003.png"
+                },
+                {
+                  "thumbnail": "9e/f4/25/1377d9a5e58ff6/US09660175-20170523-D00004.png",
+                  "full": "86/78/d6/601179c8ae9655/US09660175-20170523-D00004.png"
+                },
+                {
+                  "thumbnail": "4a/ef/1b/418990ede7bca5/US09660175-20170523-D00005.png",
+                  "full": "a0/c1/76/7f4bd8b9eacf13/US09660175-20170523-D00005.png"
+                },
+                {
+                  "thumbnail": "3e/dc/66/a1311800de7122/US09660175-20170523-D00006.png",
+                  "full": "e5/d3/6e/298ce874ffe880/US09660175-20170523-D00006.png"
+                },
+                {
+                  "thumbnail": "07/37/e1/7912635fea8e34/US09660175-20170523-D00007.png",
+                  "full": "ac/fa/07/c995e5de7caaef/US09660175-20170523-D00007.png"
+                },
+                {
+                  "thumbnail": "39/b0/05/6976b76bf88e68/US09660175-20170523-D00008.png",
+                  "full": "d8/44/de/ac818a229dd889/US09660175-20170523-D00008.png"
+                },
+                {
+                  "thumbnail": "40/63/bc/003b005415b6c1/US09660175-20170523-D00009.png",
+                  "full": "47/96/a7/5bf6f5085a3b23/US09660175-20170523-D00009.png"
+                },
+                {
+                  "thumbnail": "e8/e7/de/b7e335cd5b1587/US09660175-20170523-D00010.png",
+                  "full": "b8/09/7b/ce4873c0244e6b/US09660175-20170523-D00010.png"
+                },
+                {
+                  "thumbnail": "50/02/10/0d3e00e81b1369/US09660175-20170523-D00011.png",
+                  "full": "fc/77/cd/eba5b61f799f90/US09660175-20170523-D00011.png"
+                },
+                {
+                  "thumbnail": "40/91/33/c748b0bf6db185/US09660175-20170523-D00012.png",
+                  "full": "17/81/67/ed0c4f97f2933b/US09660175-20170523-D00012.png"
+                },
+                {
+                  "thumbnail": "65/51/5e/0ec2e469b0d902/US09660175-20170523-D00013.png",
+                  "full": "27/2d/f7/635cfc079cd8b3/US09660175-20170523-D00013.png"
+                },
+                {
+                  "thumbnail": "94/85/06/6ca014ba20986e/US09660175-20170523-D00014.png",
+                  "full": "36/47/6e/a0900da0c504e4/US09660175-20170523-D00014.png"
+                },
+                {
+                  "thumbnail": "6f/6e/f0/ae5fb289abb929/US09660175-20170523-D00015.png",
+                  "full": "25/ca/5e/cc0a77b7b71d7d/US09660175-20170523-D00015.png"
+                }
+              ],
+              "family_metadata": {
+                "aggregated": {
+                  "country_status": [
+                    {
+                      "country_code": "WO",
+                      "best_patent_stage": {
+                        "state": "NOT_ACTIVE"
+                      }
+                    },
+                    {
+                      "country_code": "EP",
+                      "best_patent_stage": {
+                        "state": "ACTIVE"
+                      }
+                    },
+                    {
+                      "country_code": "US",
+                      "best_patent_stage": {
+                        "state": "ACTIVE"
+                      }
+                    },
+                    {
+                      "country_code": "CN",
+                      "best_patent_stage": {
+                        "state": "ACTIVE"
+                      }
+                    },
+                    {
+                      "country_code": "JP",
+                      "best_patent_stage": {
+                        "state": "ACTIVE"
+                      }
+                    },
+                    {
+                      "country_code": "KR",
+                      "best_patent_stage": {
+                        "state": "ACTIVE"
+                      }
+                    },
+                    {
+                      "country_code": "TW",
+                      "best_patent_stage": {
+                        "state": "NOT_ACTIVE"
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "is_similar_document": false,
+            "entity_matches": {
+              "additional": 0
+            },
+            "measure_matches": {}
+          },
+          {
+            "id": "patent/DE102008014728B4/en",
+            "rank": 6,
+            "patent": {
+              "title": " <b>Piezoelectric ceramic</b> composition",
+              "snippet": " <b>Piezoelectric ceramic</b> composition according to claim 1 or 2, characterized in that the tetravalent metallic element is at least one element selected from Ti, Zr, Hf and Sn. <b>Piezoelectric ceramic</b> composition according to claim 1 or 2, characterized in that the pentavalent metallic element is at &hellip;",
+              "priority_date": "2007-03-27",
+              "filing_date": "2008-03-18",
+              "grant_date": "2012-12-20",
+              "publication_date": "2012-12-20",
+              "inventor": "Takeo Tsukada",
+              "assignee": "Tdk Corp.",
+              "publication_number": "DE102008014728B4",
+              "language": "en",
+              "thumbnail": "",
+              "pdf": "bb/4d/d7/c8d566eafad249/DE102008014728B4.pdf",
+              "family_metadata": {
+                "aggregated": {
+                  "country_status": [
+                    {
+                      "country_code": "US",
+                      "best_patent_stage": {
+                        "state": "ACTIVE"
+                      }
+                    },
+                    {
+                      "country_code": "CN",
+                      "best_patent_stage": {
+                        "state": "ACTIVE"
+                      }
+                    },
+                    {
+                      "country_code": "JP",
+                      "best_patent_stage": {
+                        "state": "ACTIVE"
+                      }
+                    },
+                    {
+                      "country_code": "DE",
+                      "best_patent_stage": {
+                        "state": "ACTIVE"
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "is_similar_document": false,
+            "entity_matches": {
+              "additional": 0
+            },
+            "measure_matches": {}
+          },
+          {
+            "id": "patent/CN105563616B/en",
+            "rank": 7,
+            "patent": {
+              "title": " Method for forming zirconia ceramic product",
+              "snippet": "&hellip;  (TZP) can be used to prepare magnetically shielded watch cases, corrosion-resistant watch parts and other instrument parts by powder metallurgy. In addition to the above applications, TZP is also widely used in decoration, life, <b>medicine</b>, <b>piezoelectric ceramics</b>, sensor ceramics and other fields.",
+              "priority_date": "2015-12-15",
+              "filing_date": "2015-12-15",
+              "grant_date": "2018-12-04",
+              "publication_date": "2018-12-04",
+              "inventor": "利剑",
+              "assignee": "东莞信柏结构陶瓷股份有限公司",
+              "publication_number": "CN105563616B",
+              "language": "en",
+              "thumbnail": "",
+              "pdf": "63/5d/e6/b4f08a3b7ddd5a/CN105563616B.pdf",
+              "family_metadata": {
+                "aggregated": {
+                  "country_status": [
+                    {
+                      "country_code": "CN",
+                      "best_patent_stage": {
+                        "state": "ACTIVE"
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "is_similar_document": false,
+            "entity_matches": {
+              "additional": 0
+            },
+            "measure_matches": {}
+          },
+          {
+            "id": "patent/CN103650186B/en",
+            "rank": 8,
+            "patent": {
+              "title": " Piezoelectric material",
+              "snippet": " Example The invention will now be illustrated in more detail by the following examples which do not limit the scope of the invention. The <b>piezoelectric ceramics</b> were produced as follows. Example 1 Barium titanate (BT-01, manufactured by Sakai Chemical Industry Co., Ltd.) having an average particle &hellip;",
+              "priority_date": "2011-07-05",
+              "filing_date": "2012-06-26",
+              "grant_date": "2017-02-08",
+              "publication_date": "2017-02-08",
+              "inventor": "林润平",
+              "assignee": "佳能株式会社",
+              "publication_number": "CN103650186B",
+              "language": "en",
+              "thumbnail": "",
+              "pdf": "19/af/c3/532317c27cfd04/CN103650186B.pdf",
+              "family_metadata": {
+                "aggregated": {
+                  "country_status": [
+                    {
+                      "country_code": "WO",
+                      "best_patent_stage": {
+                        "state": "NOT_ACTIVE"
+                      }
+                    },
+                    {
+                      "country_code": "EP",
+                      "best_patent_stage": {
+                        "state": "ACTIVE"
+                      }
+                    },
+                    {
+                      "country_code": "US",
+                      "best_patent_stage": {
+                        "state": "ACTIVE"
+                      }
+                    },
+                    {
+                      "country_code": "CN",
+                      "best_patent_stage": {
+                        "state": "ACTIVE"
+                      }
+                    },
+                    {
+                      "country_code": "KR",
+                      "best_patent_stage": {
+                        "state": "ACTIVE"
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "is_similar_document": false,
+            "entity_matches": {
+              "additional": 0
+            },
+            "measure_matches": {}
+          },
+          {
+            "id": "patent/EP2825513B1/en",
+            "rank": 9,
+            "patent": {
+              "title": " Piezoelectric material, piezoelectric element, and electronic apparatus",
+              "snippet": " EP 2 328 193 A2 discloses a <b>piezoelectric ceramic</b> that includes barium titanate and 0.04 mass% or more and 0.20 mass% or less manganese relative to barium titanate. US 4 755 493 A discloses a ceramic composition for dielectric ceramic bodies, having a major component consisting of a compound having &hellip;",
+              "priority_date": "2012-03-16",
+              "filing_date": "2013-03-07",
+              "grant_date": "2017-09-13",
+              "publication_date": "2017-09-13",
+              "inventor": "Takanori Matsuda",
+              "assignee": "Canon Kabushiki Kaisha",
+              "publication_number": "EP2825513B1",
+              "language": "en",
+              "thumbnail": "b7/a0/3e/5d9937a843642e/imgf0001.png",
+              "pdf": "df/35/b3/3b7829c92506eb/EP2825513B1.pdf",
+              "figures": [
+                {
+                  "thumbnail": "cd/0f/97/a09e88145d7f83/imgf0001.png",
+                  "full": "38/0b/2d/907c269a006d31/imgf0001.png"
+                },
+                {
+                  "thumbnail": "a5/e4/8e/71a6a09d674b25/imgf0002.png",
+                  "full": "09/6a/7f/755e830836c767/imgf0002.png"
+                },
+                {
+                  "thumbnail": "1e/f5/05/8b42e789b85d1c/imgf0003.png",
+                  "full": "87/ca/0c/a7a40b95803af5/imgf0003.png"
+                },
+                {
+                  "thumbnail": "b7/b2/28/06d720e9cb3720/imgf0004.png",
+                  "full": "23/51/56/56e64d41e690e0/imgf0004.png"
+                },
+                {
+                  "thumbnail": "18/dc/d3/cef518d51e3aad/imgf0005.png",
+                  "full": "4c/38/37/a85b6a54773e1a/imgf0005.png"
+                },
+                {
+                  "thumbnail": "86/7f/97/7a3e4ea9e18a67/imgf0006.png",
+                  "full": "15/c1/e2/d36fa12d25241b/imgf0006.png"
+                },
+                {
+                  "thumbnail": "9f/4f/8e/178c8e88bca78f/imgf0007.png",
+                  "full": "c1/14/4c/df45943dd11d3f/imgf0007.png"
+                },
+                {
+                  "thumbnail": "9a/d1/fb/2ceb6b2e039f98/imgf0008.png",
+                  "full": "fd/64/ee/eb7e5a779c7d80/imgf0008.png"
+                },
+                {
+                  "thumbnail": "7f/94/9a/1af5e6297773a7/imgf0009.png",
+                  "full": "cd/1a/48/bf55e0d840e023/imgf0009.png"
+                },
+                {
+                  "thumbnail": "2f/55/1e/bb6f7c3a660a7c/imgf0010.png",
+                  "full": "3e/d0/f8/f0df0235f7b00c/imgf0010.png"
+                },
+                {
+                  "thumbnail": "ae/97/72/6a96e43a25c797/imgf0011.png",
+                  "full": "18/48/0b/d66ea1de043535/imgf0011.png"
+                },
+                {
+                  "thumbnail": "ab/ca/74/4754e5fd859ab3/imgf0012.png",
+                  "full": "2e/fd/8b/c5bd8c0891e0b1/imgf0012.png"
+                },
+                {
+                  "thumbnail": "98/d3/90/ee5c29bd5ed9a4/imgf0013.png",
+                  "full": "53/56/39/a653bc39a668eb/imgf0013.png"
+                },
+                {
+                  "thumbnail": "cb/9a/dc/0e1f06532d28cd/imgf0014.png",
+                  "full": "e3/52/7d/d27e7ef23de865/imgf0014.png"
+                },
+                {
+                  "thumbnail": "d5/de/bf/eb93e682421d5f/imgf0015.png",
+                  "full": "c4/92/c2/e95bc87cd9e37c/imgf0015.png"
+                }
+              ],
+              "family_metadata": {
+                "aggregated": {
+                  "country_status": [
+                    {
+                      "country_code": "WO",
+                      "best_patent_stage": {
+                        "state": "NOT_ACTIVE"
+                      }
+                    },
+                    {
+                      "country_code": "EP",
+                      "best_patent_stage": {
+                        "state": "ACTIVE"
+                      }
+                    },
+                    {
+                      "country_code": "US",
+                      "best_patent_stage": {
+                        "state": "ACTIVE"
+                      }
+                    },
+                    {
+                      "country_code": "CN",
+                      "best_patent_stage": {
+                        "state": "ACTIVE"
+                      }
+                    },
+                    {
+                      "country_code": "JP",
+                      "best_patent_stage": {
+                        "state": "ACTIVE"
+                      }
+                    },
+                    {
+                      "country_code": "KR",
+                      "best_patent_stage": {
+                        "state": "ACTIVE"
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "is_similar_document": false,
+            "entity_matches": {
+              "additional": 0
+            },
+            "measure_matches": {}
+          }
+        ]
+      }
+    ],
+    "chem_exhausted": false,
+    "summary": {
+      "assignee": [
+        {
+          "key": "Total",
+          "value": 1000,
+          "frequency": [
+            {
+              "key": "2025-2028",
+              "value": 1
+            },
+            {
+              "key": "2022-2025",
+              "value": 7
+            },
+            {
+              "key": "2019-2022",
+              "value": 12
+            },
+            {
+              "key": "2016-2019",
+              "value": 16
+            },
+            {
+              "key": "2013-2016",
+              "value": 15
+            },
+            {
+              "key": "2010-2013",
+              "value": 3
+            },
+            {
+              "key": "2007-2010",
+              "value": 5
+            },
+            {
+              "key": "2001-2004",
+              "value": 3
+            },
+            {
+              "key": "1998-2001",
+              "value": 3
+            },
+            {
+              "key": "1995-1998",
+              "value": 1
+            },
+            {
+              "key": "1992-1995",
+              "value": 2
+            },
+            {
+              "key": "1989-1992",
+              "value": 3
+            },
+            {
+              "key": "1965-1968",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "key": "Canon Kabushiki Kaisha",
+          "value": 69,
+          "frequency": [
+            {
+              "key": "2019-2022",
+              "value": 1
+            },
+            {
+              "key": "2016-2019",
+              "value": 1
+            },
+            {
+              "key": "2013-2016",
+              "value": 3
+            }
+          ]
+        },
+        {
+          "key": "キヤノン株式会社",
+          "value": 69,
+          "frequency": [
+            {
+              "key": "2019-2022",
+              "value": 1
+            },
+            {
+              "key": "2013-2016",
+              "value": 4
+            }
+          ]
+        },
+        {
+          "key": "西安电子科技大学",
+          "value": 55,
+          "frequency": [
+            {
+              "key": "2022-2025",
+              "value": 1
+            },
+            {
+              "key": "2019-2022",
+              "value": 1
+            },
+            {
+              "key": "2016-2019",
+              "value": 2
+            }
+          ]
+        },
+        {
+          "key": "佳能株式会社",
+          "value": 55,
+          "frequency": [
+            {
+              "key": "2019-2022",
+              "value": 1
+            },
+            {
+              "key": "2013-2016",
+              "value": 2
+            },
+            {
+              "key": "2010-2013",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "key": "武汉理工大学",
+          "value": 41,
+          "frequency": [
+            {
+              "key": "2016-2019",
+              "value": 2
+            },
+            {
+              "key": "2013-2016",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "key": "Siemens Aktiengesellschaft",
+          "value": 27,
+          "frequency": [
+            {
+              "key": "2007-2010",
+              "value": 1
+            },
+            {
+              "key": "1992-1995",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "key": "Canon Inc",
+          "value": 27,
+          "frequency": [
+            {
+              "key": "2013-2016",
+              "value": 2
+            }
+          ]
+        },
+        {
+          "key": "Stmicroelectronics S.R.L.",
+          "value": 27,
+          "frequency": [
+            {
+              "key": "2016-2019",
+              "value": 2
+            }
+          ]
+        },
+        {
+          "key": "西安工业大学",
+          "value": 27,
+          "frequency": [
+            {
+              "key": "2022-2025",
+              "value": 1
+            },
+            {
+              "key": "2019-2022",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "key": "三星電機株式会社",
+          "value": 27,
+          "frequency": [
+            {
+              "key": "1998-2001",
+              "value": 2
+            }
+          ]
+        },
+        {
+          "key": "전학제",
+          "value": 13,
+          "frequency": [
+            {
+              "key": "1989-1992",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "key": "Kyocera Corp",
+          "value": 13,
+          "frequency": [
+            {
+              "key": "2013-2016",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "key": "한국과학 기술원",
+          "value": 13,
+          "frequency": [
+            {
+              "key": "1989-1992",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "key": "Taiheiyo Cement Corp",
+          "value": 13,
+          "frequency": [
+            {
+              "key": "2013-2016",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "key": "南方科技大学",
+          "value": 13,
+          "frequency": [
+            {
+              "key": "2025-2028",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "key": "湖南省美程陶瓷科技有限公司",
+          "value": 13,
+          "frequency": [
+            {
+              "key": "2022-2025",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "key": "The Pennsylvania State University",
+          "value": 13,
+          "frequency": [
+            {
+              "key": "2010-2013",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "key": "东莞信柏结构陶瓷股份有限公司",
+          "value": 13,
+          "frequency": [
+            {
+              "key": "2013-2016",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "key": "株式会社日本セラテック",
+          "value": 13,
+          "frequency": [
+            {
+              "key": "2013-2016",
+              "value": 1
+            }
+          ]
+        }
+      ],
+      "inventor": [
+        {
+          "key": "Total",
+          "value": 1000,
+          "frequency": [
+            {
+              "key": "2025-2028",
+              "value": 1
+            },
+            {
+              "key": "2022-2025",
+              "value": 7
+            },
+            {
+              "key": "2019-2022",
+              "value": 12
+            },
+            {
+              "key": "2016-2019",
+              "value": 16
+            },
+            {
+              "key": "2013-2016",
+              "value": 15
+            },
+            {
+              "key": "2010-2013",
+              "value": 3
+            },
+            {
+              "key": "2007-2010",
+              "value": 5
+            },
+            {
+              "key": "2001-2004",
+              "value": 3
+            },
+            {
+              "key": "1998-2001",
+              "value": 3
+            },
+            {
+              "key": "1995-1998",
+              "value": 1
+            },
+            {
+              "key": "1992-1995",
+              "value": 2
+            },
+            {
+              "key": "1989-1992",
+              "value": 3
+            },
+            {
+              "key": "1965-1968",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "key": "香菜子 大志万",
+          "value": 97,
+          "frequency": [
+            {
+              "key": "2013-2016",
+              "value": 7
+            }
+          ]
+        },
+        {
+          "key": "Takanori Matsuda",
+          "value": 55,
+          "frequency": [
+            {
+              "key": "2019-2022",
+              "value": 1
+            },
+            {
+              "key": "2013-2016",
+              "value": 3
+            }
+          ]
+        },
+        {
+          "key": "张茂林",
+          "value": 55,
+          "frequency": [
+            {
+              "key": "2022-2025",
+              "value": 1
+            },
+            {
+              "key": "2019-2022",
+              "value": 1
+            },
+            {
+              "key": "2016-2019",
+              "value": 2
+            }
+          ]
+        },
+        {
+          "key": "闫养希",
+          "value": 55,
+          "frequency": [
+            {
+              "key": "2022-2025",
+              "value": 1
+            },
+            {
+              "key": "2019-2022",
+              "value": 1
+            },
+            {
+              "key": "2016-2019",
+              "value": 2
+            }
+          ]
+        },
+        {
+          "key": "Valeria Casuscelli",
+          "value": 55,
+          "frequency": [
+            {
+              "key": "2019-2022",
+              "value": 1
+            },
+            {
+              "key": "2016-2019",
+              "value": 3
+            }
+          ]
+        },
+        {
+          "key": "Hiroshi Saito",
+          "value": 55,
+          "frequency": [
+            {
+              "key": "2013-2016",
+              "value": 4
+            }
+          ]
+        },
+        {
+          "key": "李智敏",
+          "value": 55,
+          "frequency": [
+            {
+              "key": "2022-2025",
+              "value": 1
+            },
+            {
+              "key": "2019-2022",
+              "value": 1
+            },
+            {
+              "key": "2016-2019",
+              "value": 2
+            }
+          ]
+        },
+        {
+          "key": "Tatsuo Furuta",
+          "value": 55,
+          "frequency": [
+            {
+              "key": "2019-2022",
+              "value": 1
+            },
+            {
+              "key": "2016-2019",
+              "value": 1
+            },
+            {
+              "key": "2013-2016",
+              "value": 2
+            }
+          ]
+        },
+        {
+          "key": "久保田纯",
+          "value": 41,
+          "frequency": [
+            {
+              "key": "2019-2022",
+              "value": 1
+            },
+            {
+              "key": "2013-2016",
+              "value": 1
+            },
+            {
+              "key": "2010-2013",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "key": "林润平",
+          "value": 41,
+          "frequency": [
+            {
+              "key": "2013-2016",
+              "value": 2
+            },
+            {
+              "key": "2010-2013",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "key": "张东岩",
+          "value": 41,
+          "frequency": [
+            {
+              "key": "2022-2025",
+              "value": 1
+            },
+            {
+              "key": "2019-2022",
+              "value": 1
+            },
+            {
+              "key": "2016-2019",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "key": "潤平 林",
+          "value": 41,
+          "frequency": [
+            {
+              "key": "2013-2016",
+              "value": 3
+            }
+          ]
+        },
+        {
+          "key": "Angela Cimmino",
+          "value": 41,
+          "frequency": [
+            {
+              "key": "2016-2019",
+              "value": 3
+            }
+          ]
+        },
+        {
+          "key": "Giovanna Salzillo",
+          "value": 41,
+          "frequency": [
+            {
+              "key": "2016-2019",
+              "value": 3
+            }
+          ]
+        },
+        {
+          "key": "俊介 村上",
+          "value": 41,
+          "frequency": [
+            {
+              "key": "2013-2016",
+              "value": 3
+            }
+          ]
+        },
+        {
+          "key": "Shunsuke Murakami",
+          "value": 41,
+          "frequency": [
+            {
+              "key": "2013-2016",
+              "value": 3
+            }
+          ]
+        },
+        {
+          "key": "村上　俊介",
+          "value": 41,
+          "frequency": [
+            {
+              "key": "2013-2016",
+              "value": 3
+            }
+          ]
+        },
+        {
+          "key": "松田坚义",
+          "value": 41,
+          "frequency": [
+            {
+              "key": "2013-2016",
+              "value": 2
+            },
+            {
+              "key": "2010-2013",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "key": "Kanako Oshima",
+          "value": 41,
+          "frequency": [
+            {
+              "key": "2013-2016",
+              "value": 3
+            }
+          ]
+        }
+      ],
+      "cpc": [
+        {
+          "key": "C04B",
+          "value": 1000,
+          "frequency": [
+            {
+              "key": "2025-2028",
+              "value": 1
+            },
+            {
+              "key": "2022-2025",
+              "value": 7
+            },
+            {
+              "key": "2019-2022",
+              "value": 12
+            },
+            {
+              "key": "2016-2019",
+              "value": 16
+            },
+            {
+              "key": "2013-2016",
+              "value": 15
+            },
+            {
+              "key": "2010-2013",
+              "value": 3
+            },
+            {
+              "key": "2007-2010",
+              "value": 5
+            },
+            {
+              "key": "2001-2004",
+              "value": 3
+            },
+            {
+              "key": "1998-2001",
+              "value": 3
+            },
+            {
+              "key": "1995-1998",
+              "value": 1
+            },
+            {
+              "key": "1992-1995",
+              "value": 2
+            },
+            {
+              "key": "1989-1992",
+              "value": 3
+            },
+            {
+              "key": "1965-1968",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "key": "Total",
+          "value": 1000,
+          "frequency": [
+            {
+              "key": "2025-2028",
+              "value": 1
+            },
+            {
+              "key": "2022-2025",
+              "value": 7
+            },
+            {
+              "key": "2019-2022",
+              "value": 12
+            },
+            {
+              "key": "2016-2019",
+              "value": 16
+            },
+            {
+              "key": "2013-2016",
+              "value": 15
+            },
+            {
+              "key": "2010-2013",
+              "value": 3
+            },
+            {
+              "key": "2007-2010",
+              "value": 5
+            },
+            {
+              "key": "2001-2004",
+              "value": 3
+            },
+            {
+              "key": "1998-2001",
+              "value": 3
+            },
+            {
+              "key": "1995-1998",
+              "value": 1
+            },
+            {
+              "key": "1992-1995",
+              "value": 2
+            },
+            {
+              "key": "1989-1992",
+              "value": 3
+            },
+            {
+              "key": "1965-1968",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "key": "H10N",
+          "value": 625,
+          "frequency": [
+            {
+              "key": "2025-2028",
+              "value": 1
+            },
+            {
+              "key": "2022-2025",
+              "value": 3
+            },
+            {
+              "key": "2019-2022",
+              "value": 9
+            },
+            {
+              "key": "2016-2019",
+              "value": 6
+            },
+            {
+              "key": "2013-2016",
+              "value": 10
+            },
+            {
+              "key": "2010-2013",
+              "value": 3
+            },
+            {
+              "key": "2007-2010",
+              "value": 3
+            },
+            {
+              "key": "2001-2004",
+              "value": 2
+            },
+            {
+              "key": "1998-2001",
+              "value": 3
+            },
+            {
+              "key": "1995-1998",
+              "value": 1
+            },
+            {
+              "key": "1992-1995",
+              "value": 1
+            },
+            {
+              "key": "1989-1992",
+              "value": 3
+            }
+          ]
+        },
+        {
+          "key": "H02N",
+          "value": 194,
+          "frequency": [
+            {
+              "key": "2019-2022",
+              "value": 1
+            },
+            {
+              "key": "2016-2019",
+              "value": 2
+            },
+            {
+              "key": "2013-2016",
+              "value": 10
+            },
+            {
+              "key": "2010-2013",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "key": "B41J",
+          "value": 152,
+          "frequency": [
+            {
+              "key": "2016-2019",
+              "value": 1
+            },
+            {
+              "key": "2013-2016",
+              "value": 10
+            }
+          ]
+        },
+        {
+          "key": "C01G",
+          "value": 152,
+          "frequency": [
+            {
+              "key": "2022-2025",
+              "value": 2
+            },
+            {
+              "key": "2019-2022",
+              "value": 3
+            },
+            {
+              "key": "2016-2019",
+              "value": 3
+            },
+            {
+              "key": "2007-2010",
+              "value": 1
+            },
+            {
+              "key": "2001-2004",
+              "value": 2
+            }
+          ]
+        },
+        {
+          "key": "G02B",
+          "value": 138,
+          "frequency": [
+            {
+              "key": "2019-2022",
+              "value": 1
+            },
+            {
+              "key": "2016-2019",
+              "value": 1
+            },
+            {
+              "key": "2013-2016",
+              "value": 8
+            }
+          ]
+        },
+        {
+          "key": "C01P",
+          "value": 138,
+          "frequency": [
+            {
+              "key": "2022-2025",
+              "value": 2
+            },
+            {
+              "key": "2019-2022",
+              "value": 2
+            },
+            {
+              "key": "2016-2019",
+              "value": 3
+            },
+            {
+              "key": "2007-2010",
+              "value": 1
+            },
+            {
+              "key": "2001-2004",
+              "value": 2
+            }
+          ]
+        },
+        {
+          "key": "B06B",
+          "value": 111,
+          "frequency": [
+            {
+              "key": "2019-2022",
+              "value": 3
+            },
+            {
+              "key": "2013-2016",
+              "value": 5
+            }
+          ]
+        },
+        {
+          "key": "B08B",
+          "value": 83,
+          "frequency": [
+            {
+              "key": "2019-2022",
+              "value": 1
+            },
+            {
+              "key": "2013-2016",
+              "value": 5
+            }
+          ]
+        },
+        {
+          "key": "H04N",
+          "value": 69,
+          "frequency": [
+            {
+              "key": "2019-2022",
+              "value": 1
+            },
+            {
+              "key": "2013-2016",
+              "value": 4
+            }
+          ]
+        },
+        {
+          "key": "G03B",
+          "value": 27,
+          "frequency": [
+            {
+              "key": "2013-2016",
+              "value": 2
+            }
+          ]
+        },
+        {
+          "key": "B05D",
+          "value": 27,
+          "frequency": [
+            {
+              "key": "2016-2019",
+              "value": 2
+            }
+          ]
+        },
+        {
+          "key": "C09D",
+          "value": 27,
+          "frequency": [
+            {
+              "key": "2016-2019",
+              "value": 2
+            }
+          ]
+        },
+        {
+          "key": "B82Y",
+          "value": 27,
+          "frequency": [
+            {
+              "key": "2007-2010",
+              "value": 1
+            },
+            {
+              "key": "2001-2004",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "key": "H04R",
+          "value": 27,
+          "frequency": [
+            {
+              "key": "2019-2022",
+              "value": 2
+            }
+          ]
+        },
+        {
+          "key": "B32B",
+          "value": 27,
+          "frequency": [
+            {
+              "key": "2013-2016",
+              "value": 2
+            }
+          ]
+        },
+        {
+          "key": "A61B",
+          "value": 27,
+          "frequency": [
+            {
+              "key": "2025-2028",
+              "value": 1
+            },
+            {
+              "key": "2019-2022",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "key": "F21V",
+          "value": 13,
+          "frequency": [
+            {
+              "key": "2001-2004",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "key": "C23C",
+          "value": 13,
+          "frequency": [
+            {
+              "key": "2007-2010",
+              "value": 1
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

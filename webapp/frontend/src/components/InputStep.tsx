@@ -1,9 +1,11 @@
 import { useState, useEffect, useRef } from 'react'
 import { T } from '../i18n'
-import type { Patent, SearchResponse, SearchStrategy, AnalyzeVocResponse, ClarifyQuestion, ClarifyVocResponse, EnrichVocResponse, ScoutOutputResponse, DeepSearchOutput } from '../types'
+import type { Patent, SearchResponse, SearchStrategy, AnalyzeVocResponse, ClarifyQuestion, ClarifyVocResponse, EnrichVocResponse } from '../types'
 import ExploreStep from './ExploreStep'
-import ScoutStep from './ScoutStep'
-import SearchProgressStep from './SearchProgressStep'
+
+// Stubs for removed complex search components
+const ScoutStep = (_: any) => null
+const SearchProgressStep = (_: any) => null
 
 /** 材料科学领域 VOC 示例池（每次随机展示 6 个，中英文双语，应用导向无具体参数） */
 const VOC_POOL: { en: string; zh: string }[] = [
@@ -179,7 +181,7 @@ export default function InputStep({
   const [enrichedVoc, setEnrichedVoc] = useState('')
   const [enrichChanges, setEnrichChanges] = useState<string[]>([])
   // Deep Search 状态
-  const [scoutOutput, setScoutOutput] = useState<ScoutOutputResponse | null>(null)
+  const [scoutOutput, setScoutOutput] = useState<any | null>(null)
   const [marketShare, setMarketShare] = useState<any>(null)
   const [dsResult, setDsResult] = useState<any>(null)
   const [dsLoading, setDsLoading] = useState(false)
@@ -400,8 +402,8 @@ export default function InputStep({
           body: JSON.stringify({
             voc,
             domain_class: '',
-            p0_companies: scoutOutput?.companies?.priority?.filter(c => c.level === 'P0').map(c => c.name) || [],
-            p1_companies: scoutOutput?.companies?.priority?.filter(c => c.level === 'P1').map(c => c.name) || [],
+            p0_companies: scoutOutput?.companies?.priority?.filter((c: any) => c.level === 'P0').map((c: any) => c.name) || [],
+            p1_companies: scoutOutput?.companies?.priority?.filter((c: any) => c.level === 'P1').map((c: any) => c.name) || [],
             core_keywords: scoutOutput?.keywords?.core || [],
             supp_keywords: scoutOutput?.keywords?.supplement || [],
             exclude_keywords: scoutOutput?.keywords?.exclude || [],
@@ -493,7 +495,7 @@ interface MrResult {
 }
 
   // 根据 DS 收敛状态 + MR 统计自动生成已知局限
-  function buildKnownLimitations(ds: DeepSearchOutput, mr: MrResult): string[] {
+  function buildKnownLimitations(ds: any, mr: MrResult): string[] {
     const limits: string[] = []
     if (!ds.converged) {
       limits.push('搜索未完全收敛，可能存在未覆盖的技术路线或公司')
@@ -688,11 +690,11 @@ interface MrResult {
         <ScoutStep
           lang={lang}
           voc={voc}
-          onOutput={(output: ScoutOutputResponse) => {
+          onOutput={(output: any) => {
             setScoutOutput(output)
             setPhase('deepsearch')
           }}
-          onRound1Data={(data) => {
+          onRound1Data={(data: any) => {
             if (data.market_share) setMarketShare(data.market_share)
           }}
           onSkip={() => {
@@ -859,7 +861,7 @@ interface MrResult {
       {phase === 'searchprogress' && (
         <SearchProgressStep
           voc={voc}
-          onComplete={(patents, _plan) => {
+          onComplete={(patents: any, _plan: any) => {
             onSearched(patents, patents.slice(0, 8), [])
           }}
           onBack={() => setPhase('input')}

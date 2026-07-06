@@ -8,32 +8,6 @@ export interface Patent {
   url: string
   country: string
   detail_text?: string
-  // 新增：审查员式检索字段
-  score?: number
-  score_breakdown?: ScoreBreakdown
-  match_reasons?: string[]
-  relevance_label?: string
-  search_query?: string
-  citations?: string[]
-  cited_by?: string[]
-  claims?: string[]
-  abstract?: string
-  legal_status?: string
-  family_members?: string[]
-}
-
-export interface ScoreBreakdown {
-  class_match: number
-  feature_coverage: number
-  keyword_position: number
-  assignee_weight: number
-  citation_importance: number
-  time_relevance: number
-  family_size: number
-  claims_match: number
-  domain_match: number
-  priority_bonus: number
-  total: number
 }
 
 export type Step = 'input' | 'patents' | 'report' | 'document'

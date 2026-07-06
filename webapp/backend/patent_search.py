@@ -71,18 +71,7 @@ class Patent:
     country: str
 
     def to_dict(self) -> dict:
-        d = asdict(self)
-        # 新增字段（兼容前端审查员式检索）
-        d.setdefault("score", None)
-        d.setdefault("match_reasons", [])
-        d.setdefault("search_query", "")
-        d.setdefault("citations", [])
-        d.setdefault("cited_by", [])
-        d.setdefault("claims", [])
-        d.setdefault("abstract", "")
-        d.setdefault("legal_status", "")
-        d.setdefault("family_members", [])
-        return d
+        return asdict(self)
 
 
 # ---------------------------------------------------------------------------
@@ -265,15 +254,6 @@ def search_google_patents(
     503 限流时不重试（Google Patents 限流至少持续几分钟，几秒内重试无意义）。
     调用方应通过角度间间隔预防限流，而非靠重试。
     """
-    # 检测高级搜索算子（cpc:/ipc:/assignee:/inventor:/before:/after:）
-    # 有算子时不用 country 过滤，让算子本身控制范围
-    has_operator = any(
-        kw in keywords for kw in
-        ["cpc:", "ipc:", "assignee:", "inventor:", "before:", "after:"]
-    )
-    if has_operator:
-        country = ""
-
     query_str = f"q={urllib.parse.quote(keywords)}"
     if country:
         query_str += f"&country={country}"
@@ -824,9 +804,74 @@ def _parse_wipo_html(html_text: str) -> list[Patent]:
 
 
 # ---------------------------------------------------------------------------
-# 6. 【已删除】LLM 生成候选专利 — 违反专利检索真实性原则
-#    所有网络源均失败时，如实返回空结果，绝不编造专利。
+# 6. LLM 生成候选专利（当所有外部 API 均不可达时的保底）
 # ---------------------------------------------------------------------------
+
+def search_via_llm(keywords: str, *, num: int = 15) -> list[Patent]:
+    """用 DeepSeek 基于训练知识生成相关专利列表。
+
+    LLM 会返回 JSON 格式的专利列表。注意：LLM 生成的专利号可能不完全准确，
+    需要后续验证。source 标记为 "llm_generated"。
+    """
+    import os
+    from openai import OpenAI
+
+    api_key = os.environ.get("DEEPSEEK_API_KEY", "")
+    if not api_key:
+        print("[llm_search] 无 DEEPSEEK_API_KEY，跳过")
+        return []
+
+    try:
+        base_url = os.environ.get("DEEPSEEK_BASE_URL", "https://api.deepseek.com")
+        client = OpenAI(api_key=api_key, base_url=base_url)
+        model = os.environ.get("DEEPSEEK_MODEL", "deepseek-chat")
+        prompt = f"""你是专利检索专家。根据以下技术关键词，列出 {num} 个最相关的真实专利。
+
+关键词: {keywords}
+
+要求：
+1. **优先美国专利（US开头）和日本专利（JP开头）**，其次中国专利（CN开头）
+2. 优先列出国际大公司的专利
+3. 每个专利必须包含：patent_number, title, assignee, abstract, publication_date, country
+4. 只返回你确信存在的真实专利，不要编造
+5. 返回 JSON 数组格式，不要其他文字
+
+示例格式:
+[
+  {{"patent_number": "US11685841B2", "title": "Pressure-sensitive adhesive tape for battery", "assignee": "Nitto Denko Corporation", "abstract": "A pressure-sensitive adhesive tape for a battery...", "publication_date": "2023-06-20", "country": "US"}}
+]"""
+
+        resp = client.chat.completions.create(
+            model=model,
+            messages=[{"role": "user", "content": prompt}],
+            temperature=0.1,
+            max_tokens=4096,
+        )
+        text = resp.choices[0].message.content.strip()
+
+        json_match = re.search(r'\[.*\]', text, re.DOTALL)
+        if not json_match:
+            print("[llm_search] 未找到 JSON 数组")
+            return []
+
+        items = json.loads(json_match.group())
+        patents: list[Patent] = []
+        for item in items[:num]:
+            num_raw = item.get("patent_number", "")
+            patents.append(Patent(
+                patent_number=num_raw,
+                title=item.get("title", "").strip(),
+                assignee=item.get("assignee", "").strip(),
+                snippet=item.get("abstract", "")[:300].strip(),
+                publication_date=item.get("publication_date", ""),
+                source="llm_generated",
+                url=f"https://patents.google.com/patent/{num_raw}/en" if num_raw else "",
+                country=item.get("country", num_raw[:2] if len(num_raw) >= 2 else ""),
+            ))
+        return patents
+    except Exception as e:
+        print(f"[llm_search] 失败: {e}")
+        return []
 
 
 # ---------------------------------------------------------------------------
@@ -1075,7 +1120,13 @@ def search_patents_with_fallback(
     if collect(cn_pats, "CN Patents"):
         return list(all_candidates.values())[:num]
 
-    # ---- 第 7 级：本地真实专利缓存 ----
+    # ---- 第 7 级：LLM 生成 ----
+    if os.environ.get("PATENTS_ALLOW_LLM_FALLBACK", "0") == "1":
+        llm_pats = search_via_llm(keywords, num=num)
+        if collect(llm_pats, "LLM Generated"):
+            return list(all_candidates.values())[:num]
+
+    # ---- 第 8 级：本地真实专利缓存 ----
     local_pats = search_local_cache(keywords)
     if collect(local_pats, "Local Cache"):
         return list(all_candidates.values())[:num]
