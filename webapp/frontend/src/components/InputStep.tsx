@@ -671,12 +671,20 @@ interface MrResult {
             AI Scout: 浏览技术全景
           </button>
           <button
+            className="primary-btn"
+            onClick={handleAnalyze}
+            disabled={analyzing || !voc.trim()}
+            type="button"
+          >
+            {analyzing ? 'AI 生成中...' : '直接生成检索关键词 →'}
+          </button>
+          <button
             className="ghost-btn"
             onClick={handleClarify}
             disabled={clarifying || analyzing || !voc.trim()}
             type="button"
           >
-            {clarifying ? 'AI 分析中...' : 'AI 澄清 VOC'}
+            {clarifying ? 'AI 分析中...' : 'AI 先澄清 VOC'}
           </button>
         </div>
       )}
