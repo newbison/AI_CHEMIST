@@ -72,7 +72,14 @@ export default function PatentsStep({ lang, outcome, onSelectedChange, onPickTop
             ))}
           </div>
 
-          <div className="mt-6">
+          <div className="mt-6 flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={onNext}
+              className="inline-flex h-10 items-center justify-center rounded-xl bg-teal-700 px-4 text-sm font-medium text-white shadow-sm transition hover:bg-teal-800"
+            >
+              {t(lang, "pt.docOnly")}
+            </button>
             <button
               type="button"
               onClick={onBack}
@@ -184,9 +191,18 @@ export default function PatentsStep({ lang, outcome, onSelectedChange, onPickTop
               {t(lang, "pt.next")}
             </button>
           </div>
-          <p className="mt-2 text-right text-xs text-slate-400">
-            {selected.length === 0 ? t(lang, "pt.nextNeed") : t(lang, "pt.nextHint")}
-          </p>
+          <div className="mt-2 flex flex-wrap items-center justify-end gap-x-2 gap-y-1 text-right text-xs text-slate-400">
+            <span>{selected.length === 0 ? t(lang, "pt.nextNeed") : t(lang, "pt.nextHint")}</span>
+            {selected.length === 0 && (
+              <button
+                type="button"
+                onClick={onNext}
+                className="font-medium text-teal-700 underline-offset-2 hover:underline"
+              >
+                {t(lang, "pt.docOnly")}
+              </button>
+            )}
+          </div>
         </>
       )}
     </div>

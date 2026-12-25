@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import DocumentStep from "./DocumentStep";
 import Footer from "./Footer";
 import Header from "./Header";
 import InputStep from "./InputStep";
@@ -13,9 +14,9 @@ import { t, type I18nKey, type Lang } from "@/lib/i18n";
 import { getStoreSummary } from "@/lib/patents";
 import { searchWorkflow } from "@/lib/search";
 import { loadSettings, saveSettings, type Settings } from "@/lib/settings";
-import type { SearchOutcome } from "@/lib/types";
+import type { DocRecord, SearchOutcome } from "@/lib/types";
 
-type Screen = "home" | "input" | "patents" | "report";
+type Screen = "home" | "input" | "patents" | "doc" | "report";
 
 interface StepDef {
   n: string;
@@ -28,7 +29,7 @@ interface StepDef {
 const STEPS: readonly StepDef[] = [
   { n: "01", title: "steps.1.title", desc: "steps.1.desc", status: "steps.1.status", ready: true },
   { n: "02", title: "steps.2.title", desc: "steps.2.desc", status: "steps.2.status", ready: true },
-  { n: "03", title: "steps.3.title", desc: "steps.3.desc", status: "steps.3.status" },
+  { n: "03", title: "steps.3.title", desc: "steps.3.desc", status: "steps.3.status", ready: true },
   { n: "04", title: "steps.4.title", desc: "steps.4.desc", status: "steps.4.status", ready: true },
 ];
 
@@ -52,7 +53,7 @@ export default function Home() {
     if (v) setPrefillVoc(v);
     const sc = params.get("screen");
     if (sc === "input") setScreen("input");
-    if (sc === "patents" || sc === "report") {
+    if (sc === "patents" || sc === "doc" || sc === "report") {
       const topic = v || "可降解压敏胶带";
       setWorkflow({ voc: topic, ctq: topic, changes: [], strategies: [], ...searchWorkflow(topic, topic, []) });
       setScreen(sc);
@@ -77,7 +78,12 @@ export default function Home() {
     setWorkflow((w) => (w ? { ...w, selected: ids } : w));
   }, []);
 
-  const handleNext = useCallback(() => setScreen("report"), []);
+  /** 屏 2 → 屏 3（内部资料，可选）；屏 3 → 屏 4（报告，无论是否添加了资料）。 */
+  const handleNext = useCallback(() => setScreen("doc"), []);
+  const handleDocNext = useCallback(() => setScreen("report"), []);
+  const handleDocChange = useCallback((doc: DocRecord | null) => {
+    setWorkflow((w) => (w ? { ...w, doc } : w));
+  }, []);
 
   /** 屏 2 空态：点已核实主题 → 立即用该主题重新检索（主题名本身含强关键词）。 */
   const handlePickTopic = useCallback((topic: string) => {
@@ -174,8 +180,8 @@ export default function Home() {
           <>
             <WorkflowProgress
               lang={lang}
-              current={screen === "input" ? 1 : screen === "patents" ? 2 : 4}
-              skipped={screen === "report" ? [3] : undefined}
+              current={screen === "input" ? 1 : screen === "patents" ? 2 : screen === "doc" ? 3 : 4}
+              skipped={screen === "report" && !workflow?.doc ? [3] : undefined}
               onHome={() => setScreen("home")}
             />
 
@@ -197,6 +203,19 @@ export default function Home() {
                 onPickTopic={handlePickTopic}
                 onBack={() => setScreen("input")}
                 onNext={handleNext}
+              />
+            )}
+
+            {screen === "doc" && workflow && (
+              <DocumentStep
+                lang={lang}
+                voc={workflow.ctq || workflow.voc}
+                savedDoc={workflow.doc ?? null}
+                apiKeyConfigured={llmConfigured}
+                onOpenSettings={() => setDialogOpen(true)}
+                onSaveDoc={handleDocChange}
+                onNext={handleDocNext}
+                onBack={() => setScreen("patents")}
               />
             )}
 

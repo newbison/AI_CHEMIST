@@ -5,7 +5,9 @@
   "description": "AI Chemist — 从客户 VOC 到研发决策的纯静态 R&D 情报应用（GitHub Pages + BYOK）",
   "scripts": {
     "dev": "next dev",
+    "predev": "node scripts/copy-pdf-worker.mjs",
     "build": "next build",
+    "prebuild": "node scripts/copy-pdf-worker.mjs",
     "preview": "node scripts/preview.mjs",
     "test": "vitest run",
     "validate:patents": "node scripts/validate-patents.mjs",

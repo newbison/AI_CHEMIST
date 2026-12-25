@@ -101,9 +101,22 @@ export function buildReportUserPrompt(
   const withDetail = patents.filter((p) => Boolean(p.detail_text)).length;
   const maxDeep = Math.min(patents.length, 15);
 
-  parts.push(
-    "# 任务：深度分析专利并生成 R&D 智能报告\n\n" +
-      `下方共有 ${patents.length} 篇专利（其中 ${withDetail} 篇包含完整文本）。\n` +
+  if (patents.length === 0) {
+    // FR-03 边界：未勾选任何专利时，唯一证据是屏 3 的内部资料（不虚构专利证据）
+    parts.push(
+      "# 任务：基于用户上传的内部资料生成 R&D 智能报告\n\n" +
+        "本次**没有勾选任何专利**，唯一证据来源是下文的「用户上传的参考资料分析」。\n\n" +
+        "## 关键要求\n" +
+        "- 所有技术结论只能基于该内部资料；资料没写的，明确写「基于现有数据不足以完成此章节，建议补充 XX 实验或专利检索」\n" +
+        "- **不得引用或编造任何专利号**（本次没有任何专利证据）；引用资料时写「内部资料」或文档名\n" +
+        "- 每条发现标注层级（[事实]/[抽取]/[推断]/[假设]/[DOE]），并注明来自内部资料而非专利披露\n" +
+        "- 写具体数值与测试条件；没有就写没有，不要泛泛而谈\n\n" +
+        "报告结构遵循 final_report_template。直接输出报告正文。",
+    );
+  } else {
+    parts.push(
+      "# 任务：深度分析专利并生成 R&D 智能报告\n\n" +
+        `下方共有 ${patents.length} 篇专利（其中 ${withDetail} 篇包含完整文本）。\n` +
       `**重要：你只需要深度分析其中最相关的 ${maxDeep} 篇，其余的可简要归类。**\n\n` +
       "## 工作流程\n" +
       `1. 快速浏览所有 ${patents.length} 篇专利的摘要，按与 VOC 的相关性排序\n` +
@@ -122,7 +135,8 @@ export function buildReportUserPrompt(
       "写明「基于现有专利数据不足以完成此章节，建议补充 XX 实验」\n\n" +
       "报告结构遵循 final_report_template。" +
       "直接输出报告正文。",
-  );
+    );
+  }
 
   parts.push(`# 用户 VOC\n\n${voc}\n`);
 
@@ -137,22 +151,24 @@ export function buildReportUserPrompt(
   else if (patents.length > 8) descBudget = 3000;
   else descBudget = 5000;
 
-  parts.push(`# 入选专利（共 ${patents.length} 篇，${withDetail} 篇有完整文本）\n`);
-  patents.forEach((p, idx) => {
-    const hasDetail = Boolean(p.detail_text);
-    const marker = hasDetail ? "【完整文本】" : "【仅摘要】";
-    let block =
-      `## 专利 ${idx + 1}: ${n(p.patent_number)} ${marker}\n` +
-      `- 标题: ${n(p.title)}\n` +
-      `- 受让人: ${n(p.assignee)}\n` +
-      `- 公开日: ${n(p.publication_date)}\n` +
-      `- 来源: ${n(p.source)} | ${n(p.source_url)}\n` +
-      `- 摘要/片段:\n${n(p.snippet)}\n`;
-    if (hasDetail && p.detail_text) {
-      block += `- 详情文本:\n${truncateDetail(p.detail_text, descBudget)}\n`;
-    }
-    parts.push(block);
-  });
+  if (patents.length > 0) {
+    parts.push(`# 入选专利（共 ${patents.length} 篇，${withDetail} 篇有完整文本）\n`);
+    patents.forEach((p, idx) => {
+      const hasDetail = Boolean(p.detail_text);
+      const marker = hasDetail ? "【完整文本】" : "【仅摘要】";
+      let block =
+        `## 专利 ${idx + 1}: ${n(p.patent_number)} ${marker}\n` +
+        `- 标题: ${n(p.title)}\n` +
+        `- 受让人: ${n(p.assignee)}\n` +
+        `- 公开日: ${n(p.publication_date)}\n` +
+        `- 来源: ${n(p.source)} | ${n(p.source_url)}\n` +
+        `- 摘要/片段:\n${n(p.snippet)}\n`;
+      if (hasDetail && p.detail_text) {
+        block += `- 详情文本:\n${truncateDetail(p.detail_text, descBudget)}\n`;
+      }
+      parts.push(block);
+    });
+  }
 
   parts.push(SKILL_REFERENCE);
 

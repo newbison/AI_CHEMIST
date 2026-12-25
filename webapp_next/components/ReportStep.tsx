@@ -84,6 +84,7 @@ interface ReportStepProps {
  * - 停止：AbortController 立即断开 fetch，已生成内容保留。
  * - single-flight：卸载 abort + runId 守卫，StrictMode 双挂载只保留一条流。
  * - 引用校验：报告中出现的专利号必须 ⊆ 已勾选专利，否则顶部标红。
+ * - 内部资料：屏 3 产出的分析（outcome.doc）注入报告 prompt；无勾选专利时也可仅凭资料生成（FR-03）。
  * - 导出：Word / PPT / MD 全部在浏览器端生成（动态 import，按需加载）。
  */
 export default function ReportStep({ lang, outcome, apiKeyConfigured, onOpenSettings, onBack }: ReportStepProps) {
@@ -91,7 +92,10 @@ export default function ReportStep({ lang, outcome, apiKeyConfigured, onOpenSett
     () => outcome.ranked.filter((p) => outcome.selected.includes(p.patent_number)),
     [outcome.ranked, outcome.selected],
   );
-  const canGenerate = selectedPatents.length > 0 && apiKeyConfigured;
+  const hasDoc = Boolean(outcome.doc?.analysis?.trim());
+  const docAnalysis = hasDoc ? (outcome.doc?.analysis ?? null) : null;
+  // FR-03：勾选专利即证据；未勾选任何专利时，至少要有「文档导入」证据才允许生成。
+  const canGenerate = (selectedPatents.length > 0 || hasDoc) && apiKeyConfigured;
 
   const [groups, setGroups] = useState<string[]>(emptyGroups);
   const groupsRef = useRef<string[]>(emptyGroups());
@@ -115,15 +119,16 @@ export default function ReportStep({ lang, outcome, apiKeyConfigured, onOpenSett
           ? `${outcome.ctq}\n\n客户原始 VOC：${outcome.voc}`
           : outcome.voc,
       patents: selectedPatents,
+      docAnalysis,
       lang,
     }),
-    [outcome.ctq, outcome.voc, selectedPatents, lang],
+    [outcome.ctq, outcome.voc, selectedPatents, docAnalysis, lang],
   );
 
   /** 发起/重试生成：startGroup 为 1 表示整份重新生成，>1 表示只重跑该段及之后。 */
   const run = useCallback(
     async (startGroup: number) => {
-      if (selectedPatents.length === 0) return;
+      if (selectedPatents.length === 0 && !hasDoc) return;
       const prior = groupsRef.current.slice(0, startGroup - 1);
 
       abortRef.current?.abort();
@@ -202,7 +207,7 @@ export default function ReportStep({ lang, outcome, apiKeyConfigured, onOpenSett
         }
       }
     },
-    [inputForRun, selectedPatents.length],
+    [inputForRun, selectedPatents.length, hasDoc],
   );
 
   // 自动开始：挂载 / 配好 Key 后（cleanup abort；StrictMode 第二次挂载会重新发起）
@@ -262,8 +267,8 @@ export default function ReportStep({ lang, outcome, apiKeyConfigured, onOpenSett
     }
   }
 
-  /* ------------------------------- 空态：未选专利 ------------------------------- */
-  if (selectedPatents.length === 0) {
+  /* --------------------- 空态：既未选专利，也没有内部资料 --------------------- */
+  if (selectedPatents.length === 0 && !hasDoc) {
     return (
       <div className="mx-auto max-w-4xl">
         <header>
@@ -310,9 +315,21 @@ export default function ReportStep({ lang, outcome, apiKeyConfigured, onOpenSett
 
       {/* 概要 */}
       <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-slate-600">
-        <span className="rounded-full bg-teal-50 px-2.5 py-0.5 font-medium text-teal-800">
-          {t(lang, "rp.basedOn")} {selectedPatents.length} {t(lang, "rp.patents")}
-        </span>
+        {selectedPatents.length > 0 ? (
+          <span className="rounded-full bg-teal-50 px-2.5 py-0.5 font-medium text-teal-800">
+            {t(lang, "rp.basedOn")} {selectedPatents.length} {t(lang, "rp.patents")}
+          </span>
+        ) : (
+          <span className="rounded-full bg-amber-50 px-2.5 py-0.5 font-medium text-amber-900">{t(lang, "rp.basedOnDoc")}</span>
+        )}
+        {hasDoc && (
+          <span
+            title={outcome.doc?.name}
+            className="max-w-[260px] truncate rounded-full bg-indigo-50 px-2.5 py-0.5 font-medium text-indigo-800"
+          >
+            📄 {t(lang, "rp.docChip")}
+          </span>
+        )}
         <span className="font-mono text-[12px] text-slate-500">
           {generatedSections.length} / 18
         </span>

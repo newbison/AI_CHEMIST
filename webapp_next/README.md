@@ -18,6 +18,15 @@ npm run build              # 静态导出到 out/
 
 本地模拟 GitHub Pages 子路径：`NEXT_PUBLIC_BASE_PATH=/ai-chemist npm run build`。
 
+> `npm run dev` / `npm run build` 会自动执行 `predev` / `prebuild`：把 pdfjs 的 worker 复制到 `public/pdf.worker.min.mjs`（不入库，`.gitignore` 已忽略）。
+
+## 内部资料导入（Phase 3 · 屏 3，FR-04）
+
+- 支持 **PDF / Word(.docx) / TXT / Markdown**；**全部在浏览器内解析**（`pdfjs-dist` legacy 构建 / `mammoth` / `TextDecoder` 含 GB18030 回退），文件不上传；单个文件 ≤ 10MB，提取文本 ≤ 40,000 字符（超出截断并提示）。
+- AI 分析（`lib/doc/analyze.ts::analyzeDoc`，非流式，60s 超时）：按 VOC 提取 `summary / xItems / yItems / insights`，宽松归一化（对象数组也能接住）；未配 Key / 调用失败降级为原文摘录，**不阻塞主流程**（屏 3 可跳过）。
+- 产出作为 `SearchOutcome.doc`（`{name, analysis}`，≤ 4,000 字符）注入报告 prompt 的「用户上传的参考资料分析」段；**不写成专利记录**，也不参与 `assertRealPatent`。
+- FR-03：未勾选任何专利时，只要有内部资料即可生成报告（`buildReportUserPrompt` 走零专利分支，禁止引用/编造专利号）。
+
 ## 报告生成与导出（Phase 2）
 
 - 18 节报告模板（`rd-portfolio-rd-intelligence/templates/final_report_template.md`）**原样沿用**，prompt 由旧后端 `prompt_builder.py` 移植（`lib/prompts/report.ts` + `skill-reference.generated.ts`）。
@@ -40,15 +49,17 @@ npm run build              # 静态导出到 out/
 | 路径 | 说明 |
 |---|---|
 | `app/` | 根布局（含生产 CSP）、首页、全局样式（含 `.markdown-body` 报告排版） |
-| `components/` | Header / Home（4 屏状态机）/ InputStep / PatentsStep / **ReportStep**（屏 4）/ SettingsDialog / WorkflowProgress / SearchDemo / Footer |
-| `lib/` | `llm`（浏览器直连 + SSE 解析）、`patents`（真值检索）、`scoring`、`search`、`voc`、`doc`（Phase 3）、`guards`（反编造守卫）、`settings`（BYOK）、`i18n`、`errors`、`download`、`selfcheck` |
+| `components/` | Header / Home（4 屏状态机：input → patents → doc → report）/ InputStep / PatentsStep / **DocumentStep**（屏 3）/ ReportStep（屏 4）/ SettingsDialog / WorkflowProgress / SearchDemo / Footer |
+| `lib/` | `llm`（浏览器直连 + SSE 解析）、`patents`（真值检索）、`scoring`、`search`、`voc`、`doc`（重导出 `lib/doc/*`）、`guards`（反编造守卫）、`settings`（BYOK）、`i18n`、`errors`、`download`、`selfcheck` |
+| `lib/doc/` | `parse.ts`（PDF/docx/txt/md 浏览器解析 + 限长）、`analyze.ts`（AI 分析 + 归一化 + 降级 + 注入格式化） |
 | `lib/report/` | `sections`（18 节模板 + 4 段分组 + 完整性判定）、`generate`（4 段流式 + 续写 + 单段重试）、`verify`（引用校验） |
-| `lib/prompts/` | `report.ts`（system/user/分段/续写 prompt）、`voc.ts`、`skill-reference.generated.ts`（构建产物，勿手改） |
+| `lib/prompts/` | `report.ts`（system/user/分段/续写 prompt）、`voc.ts`、`doc.ts`（内部资料分析 prompt）、`skill-reference.generated.ts`（构建产物，勿手改） |
 | `lib/export/` | `markdown.ts`（块/行内解析）、`docx.ts`（Word）、`pptx.ts`（PPT） |
 | `data/patents.json` | 真实专利真值库（主题隔离，每条带 source_url） |
 | `scripts/validate-patents.mjs` | 数据结构与来源校验（CI 门禁） |
 | `scripts/build-skill-reference.mjs` | 生成/校验 prompt 内嵌的 skill 参考材料 |
-| `scripts/preview.mjs` | 本地模拟 Pages 子路径预览 |
+| `scripts/copy-pdf-worker.mjs` | 复制 pdfjs worker 到 `public/`（predev / prebuild 自动执行） |
+| `scripts/preview.mjs` | 本地模拟 Pages 子路径预览（含 `.mjs` MIME） |
 | `tests/` | Vitest 单元测试 |
 
 ## 扩充真值库

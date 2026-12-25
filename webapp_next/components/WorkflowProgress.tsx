@@ -10,14 +10,14 @@ interface WorkflowProgressProps {
   onHome: () => void;
 }
 
-const STEPS: readonly { n: 1 | 2 | 3 | 4; label: I18nKey; later?: boolean }[] = [
+const STEPS: readonly { n: 1 | 2 | 3 | 4; label: I18nKey }[] = [
   { n: 1, label: "wf.progress1" },
   { n: 2, label: "wf.progress2" },
-  { n: 3, label: "wf.progress3", later: true },
+  { n: 3, label: "wf.progress3" },
   { n: 4, label: "wf.progress4" },
 ];
 
-/** 4 屏主流程的顶部进度条（屏 3 内部资料为 Phase 3 可选步骤；屏 4 报告已可用）。 */
+/** 4 屏主流程的顶部进度条（屏 3 内部资料可选，未使用时显示为虚线"可选·未使用"）。 */
 export default function WorkflowProgress({ lang, current, skipped, onHome }: WorkflowProgressProps) {
   const skippedSet = new Set(skipped ?? []);
   return (
@@ -64,16 +64,10 @@ export default function WorkflowProgress({ lang, current, skipped, onHome }: Wor
                   {isSkipped ? "–" : done ? "✓" : s.n}
                 </span>
                 {t(lang, s.label)}
-                {isSkipped ? (
+                {isSkipped && (
                   <span className="hidden rounded-full bg-slate-100 px-1.5 py-0.5 text-[10px] font-normal text-slate-400 sm:inline">
                     {t(lang, "wf.skipped")}
                   </span>
-                ) : (
-                  s.later && (
-                    <span className="hidden rounded-full bg-slate-100 px-1.5 py-0.5 text-[10px] font-normal text-slate-400 sm:inline">
-                      {t(lang, "wf.later")}
-                    </span>
-                  )
                 )}
               </span>
             </span>

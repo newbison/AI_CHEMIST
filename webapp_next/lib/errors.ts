@@ -8,7 +8,13 @@ export type AppErrorCode =
   | "LLM_HTTP"
   | "SCHEMA_INVALID"
   | "NETWORK"
-  | "UNKNOWN";
+  | "UNKNOWN"
+  /* 文档导入（FR-04，纯浏览器解析） */
+  | "DOC_TOO_LARGE"
+  | "DOC_UNSUPPORTED"
+  | "DOC_PARSE_FAILED"
+  | "DOC_EMPTY"
+  | "DOC_NO_TEXT";
 
 export interface AppErrorOptions {
   retryable?: boolean;

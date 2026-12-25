@@ -112,9 +112,48 @@ export interface ScoredPatent extends Patent {
   breakdown: ScoreBreakdown;
 }
 
+/* ------------------------------ FR-04 文档导入 ------------------------------ */
+
+export type DocKind = "pdf" | "docx" | "txt" | "md";
+
+/** 浏览器内解析结果（parseDocFile）。text 已截断到 ≤ 40,000 字符，chars 为截断前原文字符数。 */
+export interface DocExtract {
+  kind: DocKind;
+  name: string;
+  /** 原始文件字节数 */
+  size: number;
+  text: string;
+  /** 截断前的原文字符数 */
+  chars: number;
+  /** PDF 页数（其它类型无） */
+  pages?: number;
+  truncated: boolean;
+}
+
+/** AI 文档分析结果（analyzeDoc，FR-04）。items 均为可直接阅读的单行文本。 */
+export interface DocAnalysis {
+  docName: string;
+  summary: string;
+  /** X：材料 / 组分 / 工艺参数 / 结构特征（带数值、出处） */
+  xItems: string[];
+  /** Y：性能 / 测试结果 / 指标（带数值、条件） */
+  yItems: string[];
+  /** 对研发决策有价值的要点 */
+  insights: string[];
+  /** true = AI 不可用 / 解析失败，已降级为原文摘录 */
+  degraded?: boolean;
+}
+
+/** 已加入本次流程的内部资料（存于 SearchOutcome.doc，供屏 4 注入报告 prompt）。 */
+export interface DocRecord {
+  name: string;
+  /** 已格式化为 Markdown 的分析（formatDocAnalysisForReport 产出） */
+  analysis: string;
+}
+
 /* --------------------------- 屏 1 → 屏 2 数据流 --------------------------- */
 
-/** 一次 VOC → 真值库检索的完整结果（由 Home 持有，供屏 1 / 屏 2 共享）。 */
+/** 一次 VOC → 真值库检索的完整结果（由 Home 持有，供屏 1 / 屏 2 / 屏 3 / 屏 4 共享）。 */
 export interface SearchOutcome {
   voc: string;
   ctq: string;
@@ -124,6 +163,8 @@ export interface SearchOutcome {
   ranked: ScoredPatent[];
   /** 已勾选的专利号（默认前 8 篇）。 */
   selected: string[];
+  /** 屏 3 产出的内部资料（可空；不作为专利记录）。 */
+  doc?: DocRecord | null;
 }
 
 export type Step = "input" | "patents" | "document" | "report";
