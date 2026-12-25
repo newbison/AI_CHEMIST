@@ -4,7 +4,7 @@
 |---|---|
 | 文档版本 | **v1.1**（v1.0 → 部署形态由 Vercel/Zeabur 服务端改为 **GitHub Pages 纯静态 + 浏览器直连 DeepSeek**） |
 | 日期 | 2026-12-25 |
-| 状态 | **Phase 0 / 1 / 2 已完成；Phase 3 部分完成（文档导入 + 屏 3，2026-12-25）**：`webapp_next/` 可静态导出；**90 项单测通过**；`lib/{llm,json,voc,scoring,search,doc}.ts` + 屏 1（VOC 澄清/CTQ/搜索角度）+ 屏 2（真实专利勾选）+ **屏 3（浏览器端 PDF/docx/txt/md 解析 + AI 提取 X/Y/洞察，可降级/可跳过）** + 屏 4（4 段流式 18 节报告、引用校验、浏览器端 docx/pptx/md 导出）已上线；**范围裁剪已确认：砍掉 Deep Search / Examiner；18 节报告模板与 prompt 原样沿用**；Phase 3 剩余：历史记录 / 自检 / 错误文案打磨；待 push + 开启 Pages |
+| 状态 | **Phase 0 / 1 / 2 已完成；Phase 3 已完成文档导入 + 屏 3 + 历史记录（2026-12-25）**：`webapp_next/` 可静态导出；**103 项单测通过**；`lib/{llm,json,voc,scoring,search,doc,history}.ts` + 屏 1（VOC 澄清/CTQ/搜索角度）+ 屏 2（真实专利勾选）+ **屏 3（浏览器端 PDF/docx/txt/md 解析 + AI 提取 X/Y/洞察，可降级/可跳过）** + 屏 4（4 段流式 18 节报告、引用校验、浏览器端 docx/pptx/md 导出）+ **历史记录（最近 10 份，首页"继续上次分析"，恢复不重新生成）** 已上线；**范围裁剪已确认：砍掉 Deep Search / Examiner；18 节报告模板与 prompt 原样沿用**；Phase 3 剩余：自检 / 错误文案打磨；待 push + 开启 Pages |
 | 配套文档 | `docs/rewrite/01-requirements-summary.md`（需求总结） |
 | 一句话 | 用 **Next.js 静态导出 + TypeScript** 重写现有站点：**只要一个 GitHub 账号**，push 即上线，免服务器、免环境变量、免第三方平台；DeepSeek Key 由使用者在浏览器里自带（BYOK） |
 
@@ -170,6 +170,7 @@ stateDiagram-v2
 
 - `localStorage` 保存最近 10 份会话（VOC、CTQ、选定专利号、报告全文、时间），首页"继续上次分析"。
 - 不跨设备（P2 可选云端）。
+- 实现（✅ 2026-12-25）：`lib/history.ts`（键 `aichemist.history.v1`，按指纹去重、配额满逐条丢旧、损坏数据过滤、`restoreOutcome` 重建工作流）；屏 4 生成成功自动写入；恢复的报告直接展示并可导出，同一分析重新生成更新原记录。
 
 ### 4.9 FR-09 密钥与设置（BYOK，P0）
 
@@ -621,7 +622,7 @@ interface Settings {            // localStorage: "aichemist.settings"
 | **Phase 0 脚手架**（0.5 天，✅ 已完成） | `create-next-app`（TS/Tailwind/App Router）、`output: 'export'`、`deploy.yml`、空首页、`validate-patents` 脚本、设置弹窗 | push 后 GitHub Pages 打开即见首页（含 basePath 正常） |
 | **Phase 1 主链路**（2–3 天，✅ 已完成） | 迁移 `patents.json` + `lib/patents.ts` + `lib/scoring.ts` + `lib/voc.ts` + 屏 1/屏 2 + i18n + BYOK 设置 | 输入 VOC 能拿到策略和真实专利并勾选（Key 由设置框填） |
 | **Phase 2 报告与导出**（2–3 天，✅ 已完成） | `lib/prompts/report.ts`（原样沿用 18 节模板与 prompt，`SKILL_REFERENCE` 由 `scripts/build-skill-reference.mjs` 生成）+ `lib/report/{sections,generate,verify}.ts` 4 段流式 + 屏 4 + `lib/export/{markdown,docx,pptx}.ts` 浏览器端导出 + 引用校验 + 单段重试 | 一份完整报告生成并可导出两种格式 ✅（浏览器实机验证 docx/pptx/md） |
-| **Phase 3 文档与打磨**（1–2 天，🚧 进行中） | ✅ 浏览器端 PDF/docx/txt/md 解析（`lib/doc/parse.ts`，pdfjs legacy + mammoth，≤10MB/≤40,000 字符）+ `lib/doc/analyze.ts` + prompt（`lib/prompts/doc.ts`）+ 屏 3（`DocumentStep.tsx`，可跳过 / 无 Key 降级原文 / 仅内部资料也可生成报告）+ `copy-pdf-worker` 脚本；⏳ 历史记录（FR-08）+ 自检 + 错误文案打磨 | E2E 清单全过，push 自动上线 |
+| **Phase 3 文档与打磨**（1–2 天，🚧 进行中） | ✅ 浏览器端 PDF/docx/txt/md 解析（`lib/doc/parse.ts`，pdfjs legacy + mammoth，≤10MB/≤40,000 字符）+ `lib/doc/analyze.ts` + prompt（`lib/prompts/doc.ts`）+ 屏 3（`DocumentStep.tsx`，可跳过 / 无 Key 降级原文 / 仅内部资料也可生成报告）+ `copy-pdf-worker` 脚本；✅ 历史记录（FR-08：`lib/history.ts` + 首页"继续上次分析"/历史列表 + 屏 4 自动保存与恢复模式，恢复不重新生成）；⏳ 自检 + 错误文案打磨 | E2E 清单全过，push 自动上线 |
 | **Phase 4 可选** | 代理模式（团队共用 Key）、云端历史、Deep Search / Examiner 移植 | 按需排期 |
 
 ---

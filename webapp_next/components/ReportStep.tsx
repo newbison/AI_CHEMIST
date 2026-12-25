@@ -5,9 +5,17 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { downloadBlob, exportFileName } from "@/lib/download";
 import { AppError } from "@/lib/errors";
+import { addHistoryEntry } from "@/lib/history";
 import { t, type I18nKey, type Lang } from "@/lib/i18n";
 import { currentMarkdown, generateReport } from "@/lib/report/generate";
-import { REPORT_GROUP_COUNT, extractReportTitle, isGroupComplete, presentSectionNumbers } from "@/lib/report/sections";
+import {
+  REPORT_GROUP_COUNT,
+  extractReportTitle,
+  getGroup,
+  isGroupComplete,
+  presentSectionNumbers,
+  splitReportIntoGroups,
+} from "@/lib/report/sections";
 import { verifyCitations } from "@/lib/report/verify";
 import type { SearchOutcome } from "@/lib/types";
 
@@ -52,6 +60,23 @@ function emptyGroups(): string[] {
   return Array.from({ length: REPORT_GROUP_COUNT }, () => "");
 }
 
+/** 从完整报告推某段缺失章节（历史恢复用）。 */
+function incompleteFromMarkdown(markdown: string): { index: number; missing: number[] }[] {
+  const present = new Set(presentSectionNumbers(markdown));
+  const out: { index: number; missing: number[] }[] = [];
+  for (let i = 1; i <= REPORT_GROUP_COUNT; i++) {
+    const missing = getGroup(i).sections.filter((n) => !present.has(n));
+    if (missing.length > 0) out.push({ index: i, missing });
+  }
+  return out;
+}
+
+/** 从完整报告推 4 段状态（历史恢复用）。 */
+function statesFromMarkdown(markdown: string): GroupState[] {
+  const incompleteSet = new Set(incompleteFromMarkdown(markdown).map((x) => x.index));
+  return Array.from({ length: REPORT_GROUP_COUNT }, (_, i) => (incompleteSet.has(i + 1) ? "incomplete" : "done"));
+}
+
 function stateClass(state: GroupState): string {
   switch (state) {
     case "done":
@@ -75,6 +100,10 @@ interface ReportStepProps {
   apiKeyConfigured: boolean;
   onOpenSettings: () => void;
   onBack: () => void;
+  /** 报告内容变化（重新生成 / 失败清空）时通知父级，保持 restoredReport 与当前内容一致。 */
+  onReportChange?: (restored: { id: string; markdown: string } | null) => void;
+  /** 历史记录写入后通知父级刷新列表。 */
+  onHistoryChange?: () => void;
 }
 
 /**
@@ -86,25 +115,46 @@ interface ReportStepProps {
  * - 引用校验：报告中出现的专利号必须 ⊆ 已勾选专利，否则顶部标红。
  * - 内部资料：屏 3 产出的分析（outcome.doc）注入报告 prompt；无勾选专利时也可仅凭资料生成（FR-03）。
  * - 导出：Word / PPT / MD 全部在浏览器端生成（动态 import，按需加载）。
+ * - FR-08：生成成功后自动写入历史（最近 10 份）；从历史恢复时直接展示保存的报告全文，不自动重新生成。
  */
-export default function ReportStep({ lang, outcome, apiKeyConfigured, onOpenSettings, onBack }: ReportStepProps) {
+export default function ReportStep({
+  lang,
+  outcome,
+  apiKeyConfigured,
+  onOpenSettings,
+  onBack,
+  onReportChange,
+  onHistoryChange,
+}: ReportStepProps) {
   const selectedPatents = useMemo(
     () => outcome.ranked.filter((p) => outcome.selected.includes(p.patent_number)),
     [outcome.ranked, outcome.selected],
   );
   const hasDoc = Boolean(outcome.doc?.analysis?.trim());
   const docAnalysis = hasDoc ? (outcome.doc?.analysis ?? null) : null;
+  const hasEvidence = selectedPatents.length > 0 || hasDoc;
   // FR-03：勾选专利即证据；未勾选任何专利时，至少要有「文档导入」证据才允许生成。
-  const canGenerate = (selectedPatents.length > 0 || hasDoc) && apiKeyConfigured;
+  const canGenerate = hasEvidence && apiKeyConfigured;
+
+  // FR-08：从历史恢复的初始报告（仅首次挂载读取）
+  const restoredInit = outcome.restoredReport ?? null;
+  const [restoredMarkdown, setRestoredMarkdown] = useState<string | null>(restoredInit?.markdown ?? null);
+  const restoredIdRef = useRef<string | null>(restoredInit?.id ?? null);
+  const restoredRef = useRef(Boolean(restoredInit));
+  const [savedToHistory, setSavedToHistory] = useState(false);
 
   const [groups, setGroups] = useState<string[]>(emptyGroups);
-  const groupsRef = useRef<string[]>(emptyGroups());
-  const [states, setStates] = useState<GroupState[]>(() => Array<GroupState>(REPORT_GROUP_COUNT).fill("pending"));
-  const [status, setStatus] = useState<Status>("idle");
+  const groupsRef = useRef<string[]>(restoredInit ? splitReportIntoGroups(restoredInit.markdown) : emptyGroups());
+  const [states, setStates] = useState<GroupState[]>(() =>
+    restoredInit ? statesFromMarkdown(restoredInit.markdown) : Array<GroupState>(REPORT_GROUP_COUNT).fill("pending"),
+  );
+  const [status, setStatus] = useState<Status>(restoredInit ? "done" : "idle");
   const [error, setError] = useState<AppError | null>(null);
   const [failedGroup, setFailedGroup] = useState(0);
   const [continuingGroup, setContinuingGroup] = useState(0);
-  const [incomplete, setIncomplete] = useState<{ index: number; missing: number[] }[]>([]);
+  const [incomplete, setIncomplete] = useState<{ index: number; missing: number[] }[]>(() =>
+    restoredInit ? incompleteFromMarkdown(restoredInit.markdown) : [],
+  );
   const [elapsedMs, setElapsedMs] = useState(0);
   const [exporting, setExporting] = useState<ExportKind | null>(null);
   const [exportError, setExportError] = useState<I18nKey | null>(null);
@@ -131,6 +181,13 @@ export default function ReportStep({ lang, outcome, apiKeyConfigured, onOpenSett
       if (selectedPatents.length === 0 && !hasDoc) return;
       const prior = groupsRef.current.slice(0, startGroup - 1);
 
+      // 离开历史恢复视图：之后的展示以本次生成的段为准
+      restoredRef.current = false;
+      if (restoredMarkdown) {
+        setRestoredMarkdown(null);
+        onReportChange?.(null);
+      }
+
       abortRef.current?.abort();
       const controller = new AbortController();
       abortRef.current = controller;
@@ -153,6 +210,7 @@ export default function ReportStep({ lang, outcome, apiKeyConfigured, onOpenSett
       setIncomplete([]);
       setElapsedMs(0);
       setExportError(null);
+      setSavedToHistory(false);
 
       const stillCurrent = () => runIdRef.current === runId;
 
@@ -195,6 +253,20 @@ export default function ReportStep({ lang, outcome, apiKeyConfigured, onOpenSett
           result.groups.map((g, i) => (isGroupComplete(g, i + 1) ? "done" : "incomplete")),
         );
         setStatus("done");
+
+        // FR-08：生成成功自动写入历史（最近 10 份，仅当前浏览器）
+        const saved = addHistoryEntry({
+          id: restoredIdRef.current ?? undefined,
+          voc: outcome.voc,
+          ctq: outcome.ctq,
+          selected: selectedPatents.map((p) => p.patent_number),
+          report: result.markdown,
+          doc: outcome.doc ?? null,
+        });
+        if (saved) restoredIdRef.current = saved.id;
+        setSavedToHistory(Boolean(saved));
+        onReportChange?.({ id: saved?.id ?? restoredIdRef.current ?? "", markdown: result.markdown });
+        onHistoryChange?.();
       } else {
         setFailedGroup(result.failedGroup);
         setError(result.error);
@@ -207,12 +279,13 @@ export default function ReportStep({ lang, outcome, apiKeyConfigured, onOpenSett
         }
       }
     },
-    [inputForRun, selectedPatents.length, hasDoc],
+    [inputForRun, selectedPatents, hasDoc, outcome.voc, outcome.ctq, outcome.doc, restoredMarkdown, onReportChange, onHistoryChange],
   );
 
   // 自动开始：挂载 / 配好 Key 后（cleanup abort；StrictMode 第二次挂载会重新发起）
+  // 历史恢复视图不自动重新生成（用户可手动点"重新生成"）。
   useEffect(() => {
-    if (!canGenerate) return;
+    if (!canGenerate || restoredRef.current) return;
     void run(1);
     return () => {
       abortRef.current?.abort();
@@ -220,7 +293,7 @@ export default function ReportStep({ lang, outcome, apiKeyConfigured, onOpenSett
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [canGenerate]);
 
-  const markdown = useMemo(() => currentMarkdown(groups), [groups]);
+  const markdown = useMemo(() => restoredMarkdown ?? currentMarkdown(groups), [restoredMarkdown, groups]);
   const verify = useMemo(
     () => (markdown.trim() ? verifyCitations(markdown, selectedPatents) : null),
     [markdown, selectedPatents],
@@ -267,8 +340,8 @@ export default function ReportStep({ lang, outcome, apiKeyConfigured, onOpenSett
     }
   }
 
-  /* --------------------- 空态：既未选专利，也没有内部资料 --------------------- */
-  if (selectedPatents.length === 0 && !hasDoc) {
+  /* --------------------- 空态：既未选专利，也没有内部资料（且无历史报告） --------------------- */
+  if (selectedPatents.length === 0 && !hasDoc && !restoredMarkdown) {
     return (
       <div className="mx-auto max-w-4xl">
         <header>
@@ -319,9 +392,9 @@ export default function ReportStep({ lang, outcome, apiKeyConfigured, onOpenSett
           <span className="rounded-full bg-teal-50 px-2.5 py-0.5 font-medium text-teal-800">
             {t(lang, "rp.basedOn")} {selectedPatents.length} {t(lang, "rp.patents")}
           </span>
-        ) : (
+        ) : hasDoc ? (
           <span className="rounded-full bg-amber-50 px-2.5 py-0.5 font-medium text-amber-900">{t(lang, "rp.basedOnDoc")}</span>
-        )}
+        ) : null}
         {hasDoc && (
           <span
             title={outcome.doc?.name}
@@ -334,10 +407,16 @@ export default function ReportStep({ lang, outcome, apiKeyConfigured, onOpenSett
           {generatedSections.length} / 18
         </span>
         {generating && <span className="text-teal-800">{t(lang, "rp.generating")}</span>}
-        {status === "done" && (
+        {status === "done" && restoredMarkdown && (
+          <span className="text-teal-800">↺ {t(lang, "rp.restored")}</span>
+        )}
+        {status === "done" && !restoredMarkdown && (
           <span className="text-emerald-700">
             ✓ {t(lang, "rp.done")} · {t(lang, "rp.elapsed")} {(elapsedMs / 1000).toFixed(1)}s
           </span>
+        )}
+        {status === "done" && savedToHistory && (
+          <span className="text-[12px] text-slate-400">{t(lang, "rp.savedHistory")}</span>
         )}
         {status === "stopped" && <span className="text-slate-500">{t(lang, "rp.stopped")}</span>}
       </div>
@@ -457,7 +536,7 @@ export default function ReportStep({ lang, outcome, apiKeyConfigured, onOpenSett
           <button
             type="button"
             onClick={() => void run(1)}
-            disabled={!apiKeyConfigured}
+            disabled={!apiKeyConfigured || !hasEvidence}
             className="inline-flex h-10 items-center justify-center rounded-xl bg-teal-700 px-4 text-sm font-medium text-white shadow-sm transition hover:bg-teal-800 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {t(lang, "rp.regenerate")}

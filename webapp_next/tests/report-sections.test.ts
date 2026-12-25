@@ -12,6 +12,8 @@ import {
   isGroupComplete,
   missingSectionNumbers,
   presentSectionNumbers,
+  sectionGroupIndex,
+  splitReportIntoGroups,
 } from "@/lib/report/sections";
 
 describe("18 节报告模板与 4 段分组（lib/report/sections）", () => {
@@ -62,5 +64,44 @@ describe("18 节报告模板与 4 段分组（lib/report/sections）", () => {
   it("presentSectionNumbers 返回已出现的章节编号（排序去重）", () => {
     const md = "## 1. A\n## 3. B\n## 2. C\n## 1. A\n## 19. Z";
     expect(presentSectionNumbers(md)).toEqual([1, 2, 3]);
+  });
+
+  it("sectionGroupIndex 按分组映射章节编号", () => {
+    expect(sectionGroupIndex(1)).toBe(1);
+    expect(sectionGroupIndex(5)).toBe(1);
+    expect(sectionGroupIndex(6)).toBe(2);
+    expect(sectionGroupIndex(12)).toBe(3);
+    expect(sectionGroupIndex(13)).toBe(4);
+    expect(sectionGroupIndex(18)).toBe(4);
+  });
+
+  it("splitReportIntoGroups 把完整报告拆回 4 段（H1 等前导内容归第 1 段）", () => {
+    const md = [
+      "# 报告标题",
+      "",
+      "## 1. Executive Summary",
+      "段1正文",
+      "## 5. Evidence Mining Plan and Findings",
+      "段1尾",
+      "## 6. Patent Technical Extraction Summary",
+      "段2正文",
+      "## 9. White-Space and Design-Around Opportunities",
+      "段3正文",
+      "## 13. Lab Execution Plan",
+      "段4正文",
+      "## 18. Review Gates",
+      "段4尾",
+    ].join("\n");
+    const groups = splitReportIntoGroups(md);
+    expect(groups).toHaveLength(4);
+    expect(groups[0]).toContain("# 报告标题");
+    expect(groups[0]).toContain("## 5. Evidence Mining Plan and Findings");
+    expect(groups[1]).toContain("## 6. Patent Technical Extraction Summary");
+    expect(groups[1]).not.toContain("## 9.");
+    expect(groups[2]).toContain("## 9.");
+    expect(groups[3]).toContain("## 13.");
+    expect(groups[3]).toContain("## 18. Review Gates");
+    expect(groups.join("\n")).toContain("段4尾");
+    expect(isGroupComplete(groups[3], 4)).toBe(false); // 第 14–17 节缺失
   });
 });

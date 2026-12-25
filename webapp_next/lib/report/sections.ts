@@ -115,3 +115,27 @@ export function presentSectionNumbers(text: string): number[] {
   }
   return Array.from(found).filter((n) => n >= 1 && n <= 18).sort((a, b) => a - b);
 }
+
+/** 第 n 节属于哪一段（1–4）。 */
+export function sectionGroupIndex(n: number): ReportGroupIndex {
+  const g = REPORT_GROUPS.find((x) => x.sections.includes(n));
+  return g?.index ?? 1;
+}
+
+/**
+ * 把完整报告按章节编号拆回 4 段文本（用于历史恢复后只重试某段时保留前文）。
+ * 第一个章节标题之前的内容（如 H1 标题）归入第 1 段；无章节的文本全部归第 1 段。
+ */
+export function splitReportIntoGroups(markdown: string): string[] {
+  const buckets: string[][] = Array.from({ length: REPORT_GROUP_COUNT }, () => []);
+  let current = 0;
+  for (const line of (markdown || "").split(/\r?\n/)) {
+    const m = SECTION_HEADING_RE.exec(line);
+    if (m) {
+      const n = Number(m[1]);
+      if (n >= 1 && n <= 18) current = sectionGroupIndex(n) - 1;
+    }
+    buckets[current].push(line);
+  }
+  return buckets.map((b) => b.join("\n").trim());
+}

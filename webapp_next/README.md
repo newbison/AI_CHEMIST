@@ -27,6 +27,13 @@ npm run build              # 静态导出到 out/
 - 产出作为 `SearchOutcome.doc`（`{name, analysis}`，≤ 4,000 字符）注入报告 prompt 的「用户上传的参考资料分析」段；**不写成专利记录**，也不参与 `assertRealPatent`。
 - FR-03：未勾选任何专利时，只要有内部资料即可生成报告（`buildReportUserPrompt` 走零专利分支，禁止引用/编造专利号）。
 
+## 历史记录（Phase 3 · FR-08）
+
+- `lib/history.ts`：`localStorage` 键 `aichemist.history.v1`，保留最近 **10 份**会话（VOC、CTQ、选定专利号、报告全文、时间；另存内部资料以便恢复后重新生成）。
+- 屏 4 生成成功自动写入；同一分析（VOC + CTQ + 所选专利 + 资料名）重复生成、或从历史恢复后重新生成时**更新原记录并置顶**，不堆积重复项。
+- 首页显示「继续上次分析」卡片与历史列表（打开 / 删除 / 清空）；点击即恢复检索结果与报告全文，**不重新消耗 token**，无 Key 也可查看与导出。
+- 存储损坏、隐私模式、配额不足均安全降级（配额满时逐条丢弃最旧记录）；不跨设备、不上传。
+
 ## 报告生成与导出（Phase 2）
 
 - 18 节报告模板（`rd-portfolio-rd-intelligence/templates/final_report_template.md`）**原样沿用**，prompt 由旧后端 `prompt_builder.py` 移植（`lib/prompts/report.ts` + `skill-reference.generated.ts`）。
@@ -50,7 +57,7 @@ npm run build              # 静态导出到 out/
 |---|---|
 | `app/` | 根布局（含生产 CSP）、首页、全局样式（含 `.markdown-body` 报告排版） |
 | `components/` | Header / Home（4 屏状态机：input → patents → doc → report）/ InputStep / PatentsStep / **DocumentStep**（屏 3）/ ReportStep（屏 4）/ SettingsDialog / WorkflowProgress / SearchDemo / Footer |
-| `lib/` | `llm`（浏览器直连 + SSE 解析）、`patents`（真值检索）、`scoring`、`search`、`voc`、`doc`（重导出 `lib/doc/*`）、`guards`（反编造守卫）、`settings`（BYOK）、`i18n`、`errors`、`download`、`selfcheck` |
+| `lib/` | `llm`（浏览器直连 + SSE 解析）、`patents`（真值检索）、`scoring`、`search`、`voc`、`doc`（重导出 `lib/doc/*`）、`history`（FR-08 历史记录）、`guards`（反编造守卫）、`settings`（BYOK）、`i18n`、`errors`、`download`、`selfcheck` |
 | `lib/doc/` | `parse.ts`（PDF/docx/txt/md 浏览器解析 + 限长）、`analyze.ts`（AI 分析 + 归一化 + 降级 + 注入格式化） |
 | `lib/report/` | `sections`（18 节模板 + 4 段分组 + 完整性判定）、`generate`（4 段流式 + 续写 + 单段重试）、`verify`（引用校验） |
 | `lib/prompts/` | `report.ts`（system/user/分段/续写 prompt）、`voc.ts`、`doc.ts`（内部资料分析 prompt）、`skill-reference.generated.ts`（构建产物，勿手改） |

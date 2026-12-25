@@ -165,6 +165,8 @@ export interface SearchOutcome {
   selected: string[];
   /** 屏 3 产出的内部资料（可空；不作为专利记录）。 */
   doc?: DocRecord | null;
+  /** FR-08：从历史记录恢复时的报告全文（有值时屏 4 直接展示，不自动重新生成）。 */
+  restoredReport?: { id: string; markdown: string } | null;
 }
 
 export type Step = "input" | "patents" | "document" | "report";

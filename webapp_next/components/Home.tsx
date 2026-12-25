@@ -11,6 +11,14 @@ import SearchDemo from "./SearchDemo";
 import SettingsDialog from "./SettingsDialog";
 import WorkflowProgress from "./WorkflowProgress";
 import { t, type I18nKey, type Lang } from "@/lib/i18n";
+import {
+  clearHistory,
+  formatHistoryTime,
+  loadHistory,
+  removeHistoryEntry,
+  restoreOutcome,
+  type HistoryEntry,
+} from "@/lib/history";
 import { getStoreSummary } from "@/lib/patents";
 import { searchWorkflow } from "@/lib/search";
 import { loadSettings, saveSettings, type Settings } from "@/lib/settings";
@@ -39,11 +47,15 @@ export default function Home() {
   const [screen, setScreen] = useState<Screen>("home");
   const [workflow, setWorkflow] = useState<SearchOutcome | null>(null);
   const [prefillVoc, setPrefillVoc] = useState("");
+  const [history, setHistory] = useState<HistoryEntry[]>([]);
+  const [historyOpen, setHistoryOpen] = useState(false);
+  const [confirmClear, setConfirmClear] = useState(false);
   const summary = useMemo(() => getStoreSummary(), []);
 
   useEffect(() => {
     const s = loadSettings();
     setSettings(s);
+    setHistory(loadHistory());
     const params = new URLSearchParams(window.location.search);
     // 首次进入且未配置 Key 时自动弹出设置框（?skipSettings=1 可跳过，便于预览/截图）
     if (!s.apiKey.trim() && !params.has("skipSettings")) setDialogOpen(true);
@@ -74,16 +86,46 @@ export default function Home() {
     setScreen("patents");
   }, []);
 
+  const refreshHistory = useCallback(() => setHistory(loadHistory()), []);
+
   const handleSelectedChange = useCallback((ids: string[]) => {
-    setWorkflow((w) => (w ? { ...w, selected: ids } : w));
+    // 改变了证据范围：不再展示历史报告，后续进入屏 4 重新生成
+    setWorkflow((w) => (w ? { ...w, selected: ids, restoredReport: null } : w));
   }, []);
 
   /** 屏 2 → 屏 3（内部资料，可选）；屏 3 → 屏 4（报告，无论是否添加了资料）。 */
   const handleNext = useCallback(() => setScreen("doc"), []);
   const handleDocNext = useCallback(() => setScreen("report"), []);
   const handleDocChange = useCallback((doc: DocRecord | null) => {
-    setWorkflow((w) => (w ? { ...w, doc } : w));
+    setWorkflow((w) => (w ? { ...w, doc, restoredReport: null } : w));
   }, []);
+
+  /** 屏 4 内容变化时同步 restoredReport，保证返回再进入看到的是最新内容。 */
+  const handleReportChange = useCallback((restored: { id: string; markdown: string } | null) => {
+    setWorkflow((w) => (w ? { ...w, restoredReport: restored } : w));
+  }, []);
+
+  /** FR-08：从历史记录恢复整条工作流并直接打开报告。 */
+  const handleResume = useCallback((entry: HistoryEntry) => {
+    setWorkflow(restoreOutcome(entry));
+    setScreen("report");
+  }, []);
+
+  const handleDeleteHistory = useCallback((id: string) => {
+    setHistory(removeHistoryEntry(id));
+    setConfirmClear(false);
+  }, []);
+
+  const handleClearHistory = useCallback(() => {
+    if (!confirmClear) {
+      setConfirmClear(true);
+      return;
+    }
+    clearHistory();
+    setHistory([]);
+    setConfirmClear(false);
+    setHistoryOpen(false);
+  }, [confirmClear]);
 
   /** 屏 2 空态：点已核实主题 → 立即用该主题重新检索（主题名本身含强关键词）。 */
   const handlePickTopic = useCallback((topic: string) => {
@@ -134,6 +176,97 @@ export default function Home() {
                 </span>
               </div>
             </section>
+
+            {history.length > 0 && (
+              <section className="mb-10 rounded-2xl border border-teal-200 bg-teal-50/70 p-5 shadow-sm">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-teal-800">
+                      <span className="rounded-full bg-white px-2 py-0.5 ring-1 ring-teal-200">{t(lang, "hist.continue")}</span>
+                      <span className="font-normal text-slate-500">{t(lang, "hist.hint")}</span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => handleResume(history[0])}
+                      title={history[0].voc}
+                      className="mt-2 block max-w-2xl truncate text-left text-base font-semibold tracking-tight text-slate-900 hover:text-teal-800"
+                    >
+                      {history[0].voc}
+                    </button>
+                    <p className="mt-1 truncate text-xs text-slate-500">
+                      {formatHistoryTime(history[0].savedAt)} · {history[0].selected.length} {t(lang, "hist.patents")}
+                      {history[0].doc ? ` · 📄 ${history[0].doc.name}` : ""}
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      onClick={() => handleResume(history[0])}
+                      className="inline-flex h-10 items-center justify-center rounded-xl bg-teal-700 px-4 text-sm font-medium text-white shadow-sm transition hover:bg-teal-800"
+                    >
+                      {t(lang, "hist.resume")}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setConfirmClear(false);
+                        setHistoryOpen((o) => !o);
+                      }}
+                      className="inline-flex h-10 items-center justify-center rounded-xl border border-teal-300 bg-white px-4 text-sm font-medium text-teal-900 transition hover:bg-teal-50"
+                    >
+                      {historyOpen ? t(lang, "hist.hideAll") : `${t(lang, "hist.all")} (${history.length})`}
+                    </button>
+                  </div>
+                </div>
+
+                {historyOpen && (
+                  <div className="mt-4 border-t border-teal-200 pt-3">
+                    <ul className="divide-y divide-slate-100 overflow-hidden rounded-xl border border-teal-100 bg-white">
+                      {history.map((h) => (
+                        <li key={h.id} className="flex flex-wrap items-center gap-2 px-3 py-2.5">
+                          <div className="min-w-0 flex-1">
+                            <div className="truncate text-sm font-medium text-slate-800" title={h.voc}>
+                              {h.voc}
+                            </div>
+                            <div className="mt-0.5 truncate text-[11px] text-slate-400">
+                              {formatHistoryTime(h.savedAt)} · {h.selected.length} {t(lang, "hist.patents")}
+                              {h.doc ? ` · 📄 ${h.doc.name}` : ""}
+                            </div>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => handleResume(h)}
+                            className="rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 transition hover:border-teal-300 hover:text-teal-800"
+                          >
+                            {t(lang, "hist.open")}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteHistory(h.id)}
+                            className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-500 transition hover:border-rose-300 hover:text-rose-700"
+                          >
+                            {t(lang, "hist.delete")}
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                    <div className="mt-2 flex justify-end">
+                      <button
+                        type="button"
+                        onClick={handleClearHistory}
+                        className={`rounded-lg px-2.5 py-1 text-xs font-medium transition ${
+                          confirmClear
+                            ? "bg-rose-600 text-white hover:bg-rose-700"
+                            : "text-slate-500 hover:text-rose-700"
+                        }`}
+                      >
+                        {confirmClear ? t(lang, "hist.clearConfirm") : t(lang, "hist.clear")}
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </section>
+            )}
 
             <section className="grid grid-cols-2 gap-3 sm:grid-cols-4">
               {stats.map((s) => (
@@ -226,6 +359,8 @@ export default function Home() {
                 apiKeyConfigured={llmConfigured}
                 onOpenSettings={() => setDialogOpen(true)}
                 onBack={() => setScreen("patents")}
+                onReportChange={handleReportChange}
+                onHistoryChange={refreshHistory}
               />
             )}
           </>

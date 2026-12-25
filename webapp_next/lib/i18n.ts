@@ -191,6 +191,17 @@ const zh = {
   "doc.errParse": "文件解析失败：可能已损坏、加密或格式不符。",
   "doc.errUnknown": "解析失败，请重试或跳过本步。",
 
+  "hist.continue": "继续上次分析",
+  "hist.resume": "打开报告 →",
+  "hist.all": "历史记录",
+  "hist.hideAll": "收起历史",
+  "hist.hint": "仅保存在当前浏览器 · 最近 10 份",
+  "hist.patents": "篇专利",
+  "hist.open": "打开",
+  "hist.delete": "删除",
+  "hist.clear": "清空历史",
+  "hist.clearConfirm": "再次点击确认清空",
+
   "rp.title": "生成 R&D 智能报告（Gate 4 → 交付）",
   "rp.subtitle":
     "按 18 节模板分 4 段流式生成：每段独立调用、可单独重试；报告里的每个专利号都会与所选专利逐一校验，绝不引入不存在的专利。",
@@ -232,6 +243,8 @@ const zh = {
   "rp.waiting": "等待生成…",
   "rp.back": "返回选专利",
   "rp.home": "返回首页",
+  "rp.restored": "已从历史记录恢复",
+  "rp.savedHistory": "已保存到历史记录（本机最近 10 份）",
 };
 
 type DictKey = keyof typeof zh;
@@ -419,6 +432,17 @@ const en: Record<DictKey, string> = {
   "doc.errParse": "Could not parse the file: it may be corrupted, encrypted or in another format.",
   "doc.errUnknown": "Parsing failed — retry or skip this step.",
 
+  "hist.continue": "Continue last analysis",
+  "hist.resume": "Open report →",
+  "hist.all": "History",
+  "hist.hideAll": "Hide history",
+  "hist.hint": "Stored only in this browser · last 10",
+  "hist.patents": "patents",
+  "hist.open": "Open",
+  "hist.delete": "Delete",
+  "hist.clear": "Clear history",
+  "hist.clearConfirm": "Click again to clear",
+
   "rp.title": "Generate the R&D intelligence report (Gate 4 → deliverable)",
   "rp.subtitle":
     "The 18-section template is streamed in 4 parts: each part is its own call and can be retried alone; every patent number in the report is checked against the selected patents — non-existent patents are never introduced.",
@@ -460,6 +484,8 @@ const en: Record<DictKey, string> = {
   "rp.waiting": "Waiting to generate…",
   "rp.back": "Back to patents",
   "rp.home": "Back to home",
+  "rp.restored": "Restored from history",
+  "rp.savedHistory": "Saved to history (last 10, this browser)",
 
   "footer.note": "AI Chemist 2.0 · static app · hosted on GitHub Pages · browser talks to DeepSeek directly",
   "footer.built": "Built at",
