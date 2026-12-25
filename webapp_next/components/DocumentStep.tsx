@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { toAppError } from "@/lib/errors";
+import { presentError, toAppError } from "@/lib/errors";
 import { t, type I18nKey, type Lang } from "@/lib/i18n";
 import { DOC_ACCEPT, analyzeDoc, formatDocAnalysisForReport, parseDocFile, previewText } from "@/lib/doc";
 import type { DocAnalysis, DocExtract, DocRecord } from "@/lib/types";
@@ -21,36 +21,6 @@ interface DocumentStepProps {
 }
 
 type Busy = null | "parsing" | "analyzing";
-
-function parseErrKey(e: unknown): I18nKey {
-  const err = toAppError(e);
-  switch (err.code) {
-    case "DOC_TOO_LARGE":
-      return "doc.errTooLarge";
-    case "DOC_UNSUPPORTED":
-      return "doc.errUnsupported";
-    case "DOC_NO_TEXT":
-      return "doc.errNoText";
-    case "DOC_EMPTY":
-      return "doc.errEmpty";
-    case "DOC_PARSE_FAILED":
-      return "doc.errParse";
-    case "BAD_API_KEY":
-      return "err.badKey";
-    case "NO_API_KEY":
-      return "err.noKey";
-    case "INSUFFICIENT_BALANCE":
-      return "err.balance";
-    case "RATE_LIMITED":
-      return "err.rate";
-    case "TIMEOUT":
-      return "err.timeout";
-    case "NETWORK":
-      return "err.network";
-    default:
-      return "doc.errUnknown";
-  }
-}
 
 function formatSize(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
@@ -166,7 +136,7 @@ export default function DocumentStep({
     } catch (e) {
       if (runIdRef.current !== runId) return;
       console.error("[doc] parse failed:", e);
-      setError(parseErrKey(e));
+      setError(presentError(e, "doc.errUnknown").key);
     } finally {
       if (runIdRef.current === runId) {
         busyRef.current = false;
@@ -192,7 +162,7 @@ export default function DocumentStep({
       if (runIdRef.current !== runId) return;
       if (toAppError(e).code !== "ABORTED") {
         console.error("[doc] analyze failed:", e);
-        setError(parseErrKey(e));
+        setError(presentError(e, "doc.errUnknown").key);
       }
     } finally {
       if (runIdRef.current === runId) {

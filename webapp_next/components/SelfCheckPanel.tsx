@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { probeFailText } from "@/lib/errors";
 import { t, type Lang } from "@/lib/i18n";
 import { formatBuildTime, getStatus, probeKey, type KeyProbe, type SystemStatus } from "@/lib/selfcheck";
 
@@ -19,20 +20,7 @@ function InlineDot({ tone }: { tone: Tone }) {
 
 /** 探测失败原因按错误码走 i18n（不直接展示 testConnection 的中文 message，保证英文界面一致）。 */
 function probeDetail(lang: Lang, probe: KeyProbe): string {
-  switch (probe.code) {
-    case "INVALID_KEY":
-      return t(lang, "sc.msgInvalidKey");
-    case "NO_BALANCE":
-      return t(lang, "sc.msgNoBalance");
-    case "RATE_LIMITED":
-      return t(lang, "sc.msgRateLimited");
-    case "HTTP":
-      return t(lang, "sc.msgHttp");
-    case "NETWORK":
-      return t(lang, "sc.msgNetwork");
-    default:
-      return probe.message ?? "";
-  }
+  return probeFailText(lang, probe.code, probe.message ?? "");
 }
 
 interface SelfCheckPanelProps {

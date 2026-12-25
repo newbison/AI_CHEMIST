@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { AppError, toAppError } from "@/lib/errors";
+import { presentError } from "@/lib/errors";
 import { t, type I18nKey, type Lang } from "@/lib/i18n";
 import { searchLocalCache } from "@/lib/patents";
 import { SAMPLE_VOCS } from "@/lib/samples";
@@ -23,27 +23,6 @@ type Busy = null | "clarify" | "compose";
 interface UiError {
   key: I18nKey;
   needsKey: boolean;
-}
-
-function describeError(e: unknown): UiError {
-  const err = toAppError(e);
-  if (err instanceof AppError) {
-    switch (err.code) {
-      case "BAD_API_KEY":
-        return { key: "err.badKey", needsKey: true };
-      case "NO_API_KEY":
-        return { key: "err.noKey", needsKey: true };
-      case "INSUFFICIENT_BALANCE":
-        return { key: "err.balance", needsKey: true };
-      case "RATE_LIMITED":
-        return { key: "err.rate", needsKey: false };
-      case "TIMEOUT":
-        return { key: "err.timeout", needsKey: false };
-      case "NETWORK":
-        return { key: "err.network", needsKey: false };
-    }
-  }
-  return { key: "err.unknown", needsKey: false };
 }
 
 function short(text: string, n: number): string {
@@ -171,7 +150,7 @@ export default function InputStep({ lang, initialVoc, apiKeyConfigured, onOpenSe
       setPhase("clarify");
     } catch (e) {
       if (c.signal.aborted) return;
-      setError(describeError(e));
+      setError(presentError(e));
     } finally {
       end();
     }
@@ -185,7 +164,7 @@ export default function InputStep({ lang, initialVoc, apiKeyConfigured, onOpenSe
       await compose(c, vocText, collectAnswers());
     } catch (e) {
       if (c.signal.aborted) return;
-      setError(describeError(e));
+      setError(presentError(e));
     } finally {
       end();
     }

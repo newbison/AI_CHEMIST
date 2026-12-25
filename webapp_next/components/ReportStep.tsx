@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { downloadBlob, exportFileName } from "@/lib/download";
-import { AppError } from "@/lib/errors";
+import { AppError, presentError } from "@/lib/errors";
 import { addHistoryEntry } from "@/lib/history";
 import { t, type I18nKey, type Lang } from "@/lib/i18n";
 import { currentMarkdown, generateReport } from "@/lib/report/generate";
@@ -32,25 +32,6 @@ const GROUP_STATE_KEYS: Record<GroupState, I18nKey> = {
   error: "rp.stateFailed",
   stopped: "rp.stateStopped",
 };
-
-function errorKey(e: AppError): I18nKey {
-  switch (e.code) {
-    case "BAD_API_KEY":
-      return "err.badKey";
-    case "NO_API_KEY":
-      return "err.noKey";
-    case "INSUFFICIENT_BALANCE":
-      return "err.balance";
-    case "RATE_LIMITED":
-      return "err.rate";
-    case "TIMEOUT":
-      return "err.timeout";
-    case "NETWORK":
-      return "err.network";
-    default:
-      return "err.unknown";
-  }
-}
 
 function partLabel(lang: Lang, n: number): string {
   return lang === "zh" ? `第 ${n} 段` : `Part ${n}`;
@@ -449,7 +430,7 @@ export default function ReportStep({
           className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-[13px] text-rose-800"
         >
           <span>
-            {t(lang, errorKey(error))}
+            {t(lang, presentError(error).key)}
             {failedGroup > 0 && <span className="ml-1 text-rose-600">· {partLabel(lang, failedGroup)}</span>}
           </span>
           <span className="flex flex-wrap gap-2">

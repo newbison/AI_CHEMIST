@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { probeFailText } from "@/lib/errors";
 import { t, type Lang } from "@/lib/i18n";
 import { testConnection } from "@/lib/llm";
 import SelfCheckPanel from "./SelfCheckPanel";
@@ -55,7 +56,9 @@ export default function SettingsDialog({ open, lang, apiKey, rememberKey, onClos
     const r = await testConnection(key);
     setTest({
       status: r.ok ? "ok" : "fail",
-      message: r.ok ? `${t(lang, "settings.testOk")}` : `${t(lang, "settings.testFail")}：${r.message}`,
+      message: r.ok
+        ? t(lang, "settings.testOk")
+        : `${t(lang, "settings.testFail")}${lang === "zh" ? "：" : ": "}${probeFailText(lang, r.code, r.message)}`,
     });
   }
 
