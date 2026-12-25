@@ -131,3 +131,63 @@ export async function testConnection(apiKey: string): Promise<TestResult> {
     return { ok: false, message: "网络错误或超时，无法连接 DeepSeek" };
   }
 }
+
+export interface ChatOptions extends StreamOptions {
+  /** 非流式调用硬超时（毫秒），默认 45s（FR-01 验收标准）。 */
+  timeoutMs?: number;
+}
+
+function isTimeout(e: unknown, timeoutSignal: AbortSignal, userSignal?: AbortSignal): boolean {
+  if (userSignal?.aborted) return false;
+  if (timeoutSignal.aborted) return true;
+  return e instanceof DOMException && (e.name === "TimeoutError" || e.name === "AbortError");
+}
+
+/**
+ * 非流式调用（用于澄清 / CTQ / 搜索角度这类需要完整 JSON 的场景）。
+ * 返回 message.content 原文；JSON 解析与 schema 校验在 lib/json.ts。
+ */
+export async function chatOnce(messages: ChatMessage[], opts: ChatOptions = {}): Promise<string> {
+  const key = getApiKey();
+  if (!key) throw new AppError("NO_API_KEY", "尚未配置 DeepSeek API Key", { retryable: false });
+
+  const timeoutMs = opts.timeoutMs ?? 45000;
+  const timeoutSignal = AbortSignal.timeout(timeoutMs);
+  const signal = opts.signal ? AbortSignal.any([opts.signal, timeoutSignal]) : timeoutSignal;
+
+  let res: Response;
+  try {
+    res = await fetch(DEEPSEEK_ENDPOINT, {
+      method: "POST",
+      headers: jsonHeaders(key),
+      body: JSON.stringify({
+        model: opts.model ?? DEFAULT_MODEL,
+        messages,
+        stream: false,
+        temperature: opts.temperature ?? 0.3,
+        max_tokens: opts.maxTokens ?? 2048,
+      }),
+      signal,
+    });
+  } catch (e) {
+    if (opts.signal?.aborted) throw new AppError("ABORTED", "已取消", { retryable: false });
+    if (isTimeout(e, timeoutSignal, opts.signal)) {
+      throw new AppError("TIMEOUT", `AI 响应超过 ${Math.round(timeoutMs / 1000)} 秒已中止`, { retryable: true, cause: e });
+    }
+    throw new AppError("NETWORK", "无法连接 DeepSeek，请检查网络后重试", { retryable: true, cause: e });
+  }
+
+  if (!res.ok) throw mapHttpError(res.status, await res.text().catch(() => ""));
+
+  let data: unknown;
+  try {
+    data = await res.json();
+  } catch (e) {
+    throw new AppError("LLM_HTTP", "DeepSeek 返回内容不是合法 JSON", { retryable: true, cause: e });
+  }
+  const content = (data as { choices?: { message?: { content?: string } }[] }).choices?.[0]?.message?.content;
+  if (typeof content !== "string") {
+    throw new AppError("LLM_HTTP", "DeepSeek 响应缺少文本内容", { retryable: true });
+  }
+  return content;
+}

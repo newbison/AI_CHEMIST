@@ -44,6 +44,7 @@ export function searchLocalCache(query: string, limit = 20): SearchResult {
     keywords: query.trim(),
     total: patents.length,
     matched_topic: topic.topic,
+    strong_keywords: topic.strong_keywords,
     patents,
   };
 }
