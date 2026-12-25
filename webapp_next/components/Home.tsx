@@ -5,6 +5,7 @@ import Footer from "./Footer";
 import Header from "./Header";
 import InputStep from "./InputStep";
 import PatentsStep from "./PatentsStep";
+import ReportStep from "./ReportStep";
 import SearchDemo from "./SearchDemo";
 import SettingsDialog from "./SettingsDialog";
 import WorkflowProgress from "./WorkflowProgress";
@@ -14,7 +15,7 @@ import { searchWorkflow } from "@/lib/search";
 import { loadSettings, saveSettings, type Settings } from "@/lib/settings";
 import type { SearchOutcome } from "@/lib/types";
 
-type Screen = "home" | "input" | "patents";
+type Screen = "home" | "input" | "patents" | "report";
 
 interface StepDef {
   n: string;
@@ -28,7 +29,7 @@ const STEPS: readonly StepDef[] = [
   { n: "01", title: "steps.1.title", desc: "steps.1.desc", status: "steps.1.status", ready: true },
   { n: "02", title: "steps.2.title", desc: "steps.2.desc", status: "steps.2.status", ready: true },
   { n: "03", title: "steps.3.title", desc: "steps.3.desc", status: "steps.3.status" },
-  { n: "04", title: "steps.4.title", desc: "steps.4.desc", status: "steps.4.status" },
+  { n: "04", title: "steps.4.title", desc: "steps.4.desc", status: "steps.4.status", ready: true },
 ];
 
 export default function Home() {
@@ -51,10 +52,10 @@ export default function Home() {
     if (v) setPrefillVoc(v);
     const sc = params.get("screen");
     if (sc === "input") setScreen("input");
-    if (sc === "patents") {
+    if (sc === "patents" || sc === "report") {
       const topic = v || "可降解压敏胶带";
       setWorkflow({ voc: topic, ctq: topic, changes: [], strategies: [], ...searchWorkflow(topic, topic, []) });
-      setScreen("patents");
+      setScreen(sc);
     }
   }, []);
 
@@ -75,6 +76,8 @@ export default function Home() {
   const handleSelectedChange = useCallback((ids: string[]) => {
     setWorkflow((w) => (w ? { ...w, selected: ids } : w));
   }, []);
+
+  const handleNext = useCallback(() => setScreen("report"), []);
 
   /** 屏 2 空态：点已核实主题 → 立即用该主题重新检索（主题名本身含强关键词）。 */
   const handlePickTopic = useCallback((topic: string) => {
@@ -169,7 +172,12 @@ export default function Home() {
 
         {screen !== "home" && (
           <>
-            <WorkflowProgress lang={lang} current={screen === "input" ? 1 : 2} onHome={() => setScreen("home")} />
+            <WorkflowProgress
+              lang={lang}
+              current={screen === "input" ? 1 : screen === "patents" ? 2 : 4}
+              skipped={screen === "report" ? [3] : undefined}
+              onHome={() => setScreen("home")}
+            />
 
             {screen === "input" && (
               <InputStep
@@ -188,6 +196,17 @@ export default function Home() {
                 onSelectedChange={handleSelectedChange}
                 onPickTopic={handlePickTopic}
                 onBack={() => setScreen("input")}
+                onNext={handleNext}
+              />
+            )}
+
+            {screen === "report" && workflow && (
+              <ReportStep
+                lang={lang}
+                outcome={workflow}
+                apiKeyConfigured={llmConfigured}
+                onOpenSettings={() => setDialogOpen(true)}
+                onBack={() => setScreen("patents")}
               />
             )}
           </>

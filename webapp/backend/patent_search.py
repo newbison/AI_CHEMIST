@@ -139,55 +139,32 @@ def _translate_keywords(keywords: str) -> str:
     """用 DeepSeek 将中文关键词翻译成英文（用于 Google Patents 搜索）。
 
     返回翻译后的英文关键词，如翻译失败则原样返回。
-    对于复杂 VOC（多句中文），会拆成 2-3 组核心技术词分别翻译再拼接。
     """
     if not _needs_translation(keywords):
         return keywords
-
     api_key = os.environ.get("DEEPSEEK_API_KEY", "")
     if not api_key:
-        print("[translate] 无 API key，跳过翻译")
         return keywords
-
-    # 如果 VOC 很长（整段描述），先提取核心技术词再翻译，避免整段文学翻译
-    # 长 VOC 的文学翻译往往把技术术语意译掉，不适合专利搜索
-    to_translate = keywords
-    if len(keywords) > 60:
-        to_translate = (
-            f"Extract 3-5 core technical keyword groups (English preferred, with synonyms) "
-            f"from this Chinese requirement for patent search:\n{keywords}"
-        )
-
     try:
         from openai import OpenAI
         client = OpenAI(api_key=api_key, base_url="https://api.deepseek.com")
         prompt = (
-            "Translate the following Chinese technical keywords into concise English "
-            "patent search queries. Keep technical terms precise (e.g. '感光干膜' → "
-            "'dry film photoresist'). Add relevant English synonyms. "
-            "Output ONLY the English keywords, no explanation, no Chinese.\n\n"
-            f"{to_translate}"
+            "Translate the following Chinese keywords into an English search query "
+            "for patent searching (keep key technical terms in English, add synonyms).\n"
+            f"Chinese: {keywords}\n"
+            "English:"
         )
         resp = client.chat.completions.create(
-            model=os.environ.get("DEEPSEEK_MODEL", "deepseek-v4-pro"),
+            model="deepseek-chat",
             messages=[{"role": "user", "content": prompt}],
             temperature=0.0,
-            max_tokens=512,
-            extra_body={"thinking": {"type": "disabled"}},
+            max_tokens=256,
         )
         translated = resp.choices[0].message.content.strip()
-        # 清洗：去掉翻译器可能追加的前缀文本
-        for prefix in ("English:", "Translation:", "Keywords:"):
-            if translated.lower().startswith(prefix.lower()):
-                translated = translated[len(prefix):].strip()
         if translated and _needs_translation(translated):
-            # 翻译后仍是中文（V4 thinking 污染等边缘情况）→ 丢弃
-            print(f"[translate] 翻译结果仍含中文，丢弃: {translated[:100]}")
+            # 翻译后仍是中文则丢弃
             return keywords
-        if translated:
-            print(f"[translate] 翻译成功: {keywords[:60]}... → {translated[:120]}")
-            return translated
-        return keywords
+        return translated or keywords
     except Exception as e:
         print(f"[translate] 翻译失败: {e}")
         return keywords
@@ -824,14 +801,13 @@ def search_via_llm(keywords: str, *, num: int = 15) -> list[Patent]:
     try:
         base_url = os.environ.get("DEEPSEEK_BASE_URL", "https://api.deepseek.com")
         client = OpenAI(api_key=api_key, base_url=base_url)
-        model = os.environ.get("DEEPSEEK_MODEL", "deepseek-chat")
         prompt = f"""你是专利检索专家。根据以下技术关键词，列出 {num} 个最相关的真实专利。
 
 关键词: {keywords}
 
 要求：
 1. **优先美国专利（US开头）和日本专利（JP开头）**，其次中国专利（CN开头）
-2. 优先列出国际大公司的专利
+2. 优先列出国际大公司的专利（如 Nitto Denko/日东电工、Tesa/德莎、3M、Soken Chemical/综研化学、Lintec/琳得科、Zeon/瑞翁、DuPont/杜邦等）
 3. 每个专利必须包含：patent_number, title, assignee, abstract, publication_date, country
 4. 只返回你确信存在的真实专利，不要编造
 5. 返回 JSON 数组格式，不要其他文字
@@ -842,13 +818,14 @@ def search_via_llm(keywords: str, *, num: int = 15) -> list[Patent]:
 ]"""
 
         resp = client.chat.completions.create(
-            model=model,
+            model="deepseek-chat",
             messages=[{"role": "user", "content": prompt}],
             temperature=0.1,
             max_tokens=4096,
         )
         text = resp.choices[0].message.content.strip()
 
+        # 提取 JSON 数组
         json_match = re.search(r'\[.*\]', text, re.DOTALL)
         if not json_match:
             print("[llm_search] 未找到 JSON 数组")
@@ -987,7 +964,7 @@ def _extract_patent_detail_from_html(html_text: str) -> str:
         if desc:
             d_text = desc.group(1).strip()
             if d_text and len(d_text) > 30:
-                text_parts.append(f"[Abstract] {d_text}")
+                text_parts.append(f"[Abstract] {d_text[:2000]}")
 
     # 2. 专利权人 + 发明人（来自 meta 标签）
     inventors: list[str] = []
@@ -1003,11 +980,11 @@ def _extract_patent_detail_from_html(html_text: str) -> str:
         elif scheme == "assignee" and name:
             assignee = name
     if inventors:
-        text_parts.append(f"[Inventors] {', '.join(inventors[:20])}")
+        text_parts.append(f"[Inventors] {', '.join(inventors[:10])}")
     if assignee:
         text_parts.append(f"[Assignee] {assignee}")
 
-    # 3. 权利要求 — V4 Pro 1M 上下文，无需激进截断
+    # 3. 权利要求
     claims = re.search(
         r'<section[^>]*itemprop="claims"[^>]*>(.*?)</section>',
         html_text, re.DOTALL | re.IGNORECASE,
@@ -1016,9 +993,9 @@ def _extract_patent_detail_from_html(html_text: str) -> str:
         claims_text = re.sub(r"<[^>]+>", " ", claims.group(1))
         claims_text = re.sub(r"\s+", " ", claims_text).strip()
         if claims_text:
-            text_parts.append(f"[Claims] {claims_text[:8000]}")
+            text_parts.append(f"[Claims] {claims_text[:4000]}")
 
-    # 4. 详细描述 — V4 Pro 1M 上下文，保留更多实验数据
+    # 4. 详细描述
     desc_sec = re.search(
         r'<section[^>]*itemprop="description"[^>]*>(.*?)</section>',
         html_text, re.DOTALL | re.IGNORECASE,
@@ -1037,7 +1014,7 @@ def _extract_patent_detail_from_html(html_text: str) -> str:
             if field:
                 desc_text = desc_text[field.start():]
         if desc_text:
-            text_parts.append(f"[Description] {desc_text[:16000]}")
+            text_parts.append(f"[Description] {desc_text[:6000]}")
 
     return "\n\n".join(text_parts) if text_parts else ""
 
@@ -1059,10 +1036,9 @@ def search_patents_with_fallback(
       4. WIPO Patentscope（联合国 WIPO，国内可达）
       5. Google Scholar Patents（谷歌学术，国内常可通）
       6. 中国专利过滤（via Google Patents，如果还能通）
-      7. 本地真实专利缓存（纯保底）
-
-    注意：已删除 LLM 生成回退 — 违反专利检索真实性原则。
-    所有网络源均失败时，如实返回空结果。"""
+      7. LLM 生成（需 PATENTS_ALLOW_LLM_FALLBACK=1）
+      8. 本地真实专利缓存（纯保底）
+    """
     # 将收集结果和去重合并的逻辑提取为闭包
     all_candidates: dict[str, Patent] = {}  # patent_number → Patent
 

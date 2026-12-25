@@ -8,7 +8,9 @@
     "build": "next build",
     "preview": "node scripts/preview.mjs",
     "test": "vitest run",
-    "validate:patents": "node scripts/validate-patents.mjs"
+    "validate:patents": "node scripts/validate-patents.mjs",
+    "build:prompts": "node scripts/build-skill-reference.mjs",
+    "validate:prompts": "node scripts/build-skill-reference.mjs --check"
   },
   "dependencies": {
     "docx": "^9.21.0",

@@ -11,13 +11,14 @@ interface PatentsStepProps {
   onSelectedChange: (ids: string[]) => void;
   onPickTopic: (topic: string) => void;
   onBack: () => void;
+  onNext: () => void;
 }
 
 /**
  * 屏 2：确认真实专利证据（Gate 4a）。
  * 只展示本地真值库返回的专利（来源徽标 + 可点外链 + 相关度），支持勾选 / 排序。
  */
-export default function PatentsStep({ lang, outcome, onSelectedChange, onPickTopic, onBack }: PatentsStepProps) {
+export default function PatentsStep({ lang, outcome, onSelectedChange, onPickTopic, onBack, onNext }: PatentsStepProps) {
   const { voc, ctq, strategies, result, ranked, selected } = outcome;
   const selectedSet = useMemo(() => new Set(selected), [selected]);
   const [showAngles, setShowAngles] = useState(false);
@@ -175,14 +176,17 @@ export default function PatentsStep({ lang, outcome, onSelectedChange, onPickTop
             </button>
             <button
               type="button"
-              disabled
-              title={t(lang, "pt.nextHint")}
-              className="inline-flex h-10 items-center justify-center rounded-xl bg-slate-200 px-4 text-sm font-medium text-slate-500 sm:ml-auto"
+              onClick={onNext}
+              disabled={selected.length === 0}
+              title={selected.length === 0 ? t(lang, "pt.nextNeed") : undefined}
+              className="inline-flex h-10 items-center justify-center rounded-xl bg-teal-700 px-4 text-sm font-medium text-white shadow-sm transition hover:bg-teal-800 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500 disabled:shadow-none sm:ml-auto"
             >
               {t(lang, "pt.next")}
             </button>
           </div>
-          <p className="mt-2 text-right text-xs text-slate-400">{t(lang, "pt.nextHint")}</p>
+          <p className="mt-2 text-right text-xs text-slate-400">
+            {selected.length === 0 ? t(lang, "pt.nextNeed") : t(lang, "pt.nextHint")}
+          </p>
         </>
       )}
     </div>

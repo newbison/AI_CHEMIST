@@ -4,7 +4,7 @@
 |---|---|
 | 文档版本 | **v1.1**（v1.0 → 部署形态由 Vercel/Zeabur 服务端改为 **GitHub Pages 纯静态 + 浏览器直连 DeepSeek**） |
 | 日期 | 2026-12-25 |
-| 状态 | **Phase 0 / Phase 1 已完成（2026-12-25）**：`webapp_next/` 可静态导出；39 项单测通过；`lib/{llm,json,voc,scoring,search}.ts` + 屏 1（VOC 澄清/CTQ/搜索角度）+ 屏 2（真实专利勾选，相关度排序、空态换主题）已上线；**Phase 1 范围裁剪已确认：砍掉 Deep Search / Examiner；18 节报告模板与 prompt 原样沿用**；待 push + 开启 Pages |
+| 状态 | **Phase 0 / 1 / 2 已完成（2026-12-25）**：`webapp_next/` 可静态导出；75 项单测通过；`lib/{llm,json,voc,scoring,search}.ts` + 屏 1（VOC 澄清/CTQ/搜索角度）+ 屏 2（真实专利勾选）+ 屏 4（4 段流式 18 节报告、引用校验、浏览器端 docx/pptx/md 导出）已上线；**范围裁剪已确认：砍掉 Deep Search / Examiner；18 节报告模板与 prompt 原样沿用**；待 push + 开启 Pages |
 | 配套文档 | `docs/rewrite/01-requirements-summary.md`（需求总结） |
 | 一句话 | 用 **Next.js 静态导出 + TypeScript** 重写现有站点：**只要一个 GitHub 账号**，push 即上线，免服务器、免环境变量、免第三方平台；DeepSeek Key 由使用者在浏览器里自带（BYOK） |
 
@@ -620,7 +620,7 @@ interface Settings {            // localStorage: "aichemist.settings"
 |---|---|---|
 | **Phase 0 脚手架**（0.5 天，✅ 已完成） | `create-next-app`（TS/Tailwind/App Router）、`output: 'export'`、`deploy.yml`、空首页、`validate-patents` 脚本、设置弹窗 | push 后 GitHub Pages 打开即见首页（含 basePath 正常） |
 | **Phase 1 主链路**（2–3 天，✅ 已完成） | 迁移 `patents.json` + `lib/patents.ts` + `lib/scoring.ts` + `lib/voc.ts` + 屏 1/屏 2 + i18n + BYOK 设置 | 输入 VOC 能拿到策略和真实专利并勾选（Key 由设置框填） |
-| **Phase 2 报告与导出**（2–3 天） | `lib/llm.ts` + `lib/report/*` 4 段流式 + 屏 4 + `docx`/`pptxgenjs` 导出 + 引用校验 | 一份完整报告生成并可导出两种格式 |
+| **Phase 2 报告与导出**（2–3 天，✅ 已完成） | `lib/prompts/report.ts`（原样沿用 18 节模板与 prompt，`SKILL_REFERENCE` 由 `scripts/build-skill-reference.mjs` 生成）+ `lib/report/{sections,generate,verify}.ts` 4 段流式 + 屏 4 + `lib/export/{markdown,docx,pptx}.ts` 浏览器端导出 + 引用校验 + 单段重试 | 一份完整报告生成并可导出两种格式 ✅（浏览器实机验证 docx/pptx/md） |
 | **Phase 3 文档与打磨**（1–2 天） | 浏览器端 PDF/docx 解析 + `lib/doc.ts` + 屏 3 + 历史 + 自检 + 错误文案 | E2E 清单全过，push 自动上线 |
 | **Phase 4 可选** | 代理模式（团队共用 Key）、云端历史、Deep Search / Examiner 移植 | 按需排期 |
 
@@ -665,9 +665,9 @@ interface Settings {            // localStorage: "aichemist.settings"
 
 1. ~~仓库公开可以吗？~~ ✅ 已确认：public 仓库 + BYOK。
 2. ~~BYOK（使用者自带 Key）可接受吗？~~ ✅ 已确认：接受；团队共用 Key 的代理模式留作 P2。
-3. **范围裁剪**：MVP 只做 4 屏核心链路（推荐，砍掉 Deep Search / Examiner），同意吗？
+3. ~~**范围裁剪**：MVP 只做 4 屏核心链路（推荐，砍掉 Deep Search / Examiner），同意吗？~~ ✅ 已确认（Phase 1）。
 4. ~~新工程位置~~ ✅ 已确认：`webapp_next/`。
-5. **报告模板**：18 节结构与现有 prompt 文案原样沿用（推荐，可 1:1 迁移）？
+5. ~~**报告模板**：18 节结构与现有 prompt 文案原样沿用（推荐，可 1:1 迁移）？~~ ✅ 已确认（Phase 2 原样沿用）。
 
 ---
 

@@ -6,6 +6,8 @@ on:
     paths:
       - "webapp_next/**"
       - ".github/workflows/deploy.yml"
+      - "rd-portfolio-rd-intelligence/**"
+      - "patent-xy-extraction-skill/**"
   workflow_dispatch:
 
 permissions:
@@ -38,6 +40,7 @@ jobs:
         run: |
           npm ci
           npm run validate:patents
+          npm run validate:prompts
           npm run build
         env:
           NEXT_PUBLIC_BASE_PATH: ${{ steps.pages.outputs.base_path }}

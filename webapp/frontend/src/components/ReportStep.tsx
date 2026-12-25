@@ -10,7 +10,6 @@ export default function ReportStep({
   voc,
   patents,
   docAnalysis,
-  deepSearchData,
   onBack,
   onHome,
 }: {
@@ -18,12 +17,10 @@ export default function ReportStep({
   voc: string
   patents: Patent[]
   docAnalysis?: string | null
-  deepSearchData?: Record<string, unknown> | null
   onBack: () => void
   onHome: () => void
 }) {
   const [report, setReport] = useState('')
-  const [reportTitle, setReportTitle] = useState<string | null>(null)  // 动态标题
   const [status, setStatus] = useState<'idle' | 'generating' | 'done' | 'error'>('idle')
   const [error, setError] = useState('')
   const [meta, setMeta] = useState<{ patent_count: number } | null>(null)
@@ -48,7 +45,7 @@ export default function ReportStep({
       const resp = await fetch('/api/generate', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ voc, patents, fetch_details: true, doc_analysis: docAnalysis, language: lang, deep_search_data: deepSearchData }),
+        body: JSON.stringify({ voc, patents, fetch_details: true, doc_analysis: docAnalysis }),
         signal: controller.signal,
       })
       if (!resp.ok) throw new Error(`生成失败: ${resp.status}`)
@@ -105,17 +102,7 @@ export default function ReportStep({
               }
               setProgressStage(stageText[evt.stage] || evt.stage || '')
             } else if (evt.type === 'chunk') {
-              setReport((prev) => {
-                const next = prev + evt.content
-                // 从 Markdown 内容中提取第一行作为标题（# 开头）
-                if (!reportTitle && next.startsWith('# ')) {
-                  const firstLine = next.split('\n')[0].replace(/^#\s*/, '').trim()
-                  if (firstLine && !firstLine.includes('根据 VOC') && firstLine.length > 3) {
-                    setReportTitle(firstLine)
-                  }
-                }
-                return next
-              })
+              setReport((prev) => prev + evt.content)
               setProgressStage('') // 开始收到内容，清除进度提示
             } else if (evt.type === 'done') {
               setStatus('done')
@@ -159,43 +146,12 @@ export default function ReportStep({
     }
   }, [report])
 
-  /** 从报告标题/VOC 生成安全的项目文件名 */
-  function getProjectFilename(ext: string): string {
-    const date = new Date().toISOString().slice(0, 10)
-    // 1. 用动态提取的报告标题
-    if (reportTitle) {
-      const safe = reportTitle
-        .replace(/^#+\s*/, '')           // 去掉 markdown 标题标记
-        .replace(/[\\/:*?"<>|]/g, '')    // 去掉 Windows 非法文件名字符
-        .replace(/\s+/g, '_')            // 空格 → 下划线
-        .replace(/_+/g, '_')             // 多下划线合并
-        .replace(/^_|_$/g, '')           // 去首尾下划线
-        .slice(0, 60)                    // 限长
-      if (safe) return `${safe}_${date}.${ext}`
-    }
-    // 2. 回退：从 report markdown 第一行提取（去掉 # 和 null 字节）
-    const firstLine = (report || '').replace(/^#+\s*/, '').split('\n')[0].trim()
-    if (firstLine && firstLine.length > 3) {
-      const safe = firstLine
-        .replace(/[\\/:*?"<>|]/g, '')
-        .replace(/\s+/g, '_')
-        .replace(/_+/g, '_')
-        .slice(0, 60)
-      if (safe) return `${safe}_${date}.${ext}`
-    }
-    // 3. 回退：从 VOC 截取
-    const vocShort = (voc || '').replace(/[\\/:*?"<>|]/g, '').replace(/\s+/g, '_').slice(0, 40)
-    if (vocShort) return `${vocShort}_${date}.${ext}`
-    // 4. 最终回退
-    return `rd-report_${date}.${ext}`
-  }
-
   function downloadReport() {
     const blob = new Blob([report], { type: 'text/markdown;charset=utf-8' })
     const url = URL.createObjectURL(blob)
     const a = document.createElement('a')
     a.href = url
-    a.download = getProjectFilename('md')
+    a.download = `rd-report-${new Date().toISOString().slice(0, 10)}.md`
     a.click()
     URL.revokeObjectURL(url)
   }
@@ -206,14 +162,14 @@ export default function ReportStep({
       const resp = await fetch('/api/export-docx', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ report, filename: getProjectFilename('docx') }),
+        body: JSON.stringify({ report, filename: `rd-report-${new Date().toISOString().slice(0, 10)}.docx` }),
       })
       if (!resp.ok) throw new Error(`导出失败: ${resp.status}`)
       const blob = await resp.blob()
       const url = URL.createObjectURL(blob)
       const a = document.createElement('a')
       a.href = url
-      a.download = getProjectFilename('docx')
+      a.download = `rd-report-${new Date().toISOString().slice(0, 10)}.docx`
       a.click()
       URL.revokeObjectURL(url)
     } catch (e) {
@@ -229,14 +185,14 @@ export default function ReportStep({
       const resp = await fetch('/api/export-pptx', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ report, filename: getProjectFilename('pptx') }),
+        body: JSON.stringify({ report, filename: `rd-report-${new Date().toISOString().slice(0, 10)}.pptx` }),
       })
       if (!resp.ok) throw new Error(`导出失败: ${resp.status}`)
       const blob = await resp.blob()
       const url = URL.createObjectURL(blob)
       const a = document.createElement('a')
       a.href = url
-      a.download = getProjectFilename('pptx')
+      a.download = `rd-report-${new Date().toISOString().slice(0, 10)}.pptx`
       a.click()
       URL.revokeObjectURL(url)
     } catch (e) {
@@ -249,7 +205,7 @@ export default function ReportStep({
     <div className="step-container report-step">
       <div className="report-header">
         <div>
-          <h1 className="hero-title">{reportTitle || (lang === 'zh' ? 'R&D 智能报告生成中...' : 'Generating R&D Intelligence Report...')}</h1>
+          <h1 className="hero-title">R&D 智能报告</h1>
           <p className="hero-sub">
             {meta ? `基于 ${meta.patent_count} 篇专利生成` : `基于 ${patents.length} 篇专利生成`}
             {status === 'generating' && (progressStage ? ` · ${progressStage}` : ' · 生成中...')}
