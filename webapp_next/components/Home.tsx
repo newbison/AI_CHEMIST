@@ -367,7 +367,7 @@ export default function Home() {
         )}
       </main>
 
-      <Footer />
+      <Footer lang={lang} />
 
       <SettingsDialog
         open={dialogOpen}

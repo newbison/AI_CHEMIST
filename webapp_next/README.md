@@ -34,6 +34,15 @@ npm run build              # 静态导出到 out/
 - 首页显示「继续上次分析」卡片与历史列表（打开 / 删除 / 清空）；点击即恢复检索结果与报告全文，**不重新消耗 token**，无 Key 也可查看与导出。
 - 存储损坏、隐私模式、配额不足均安全降级（配额满时逐条丢弃最旧记录）；不跨设备、不上传。
 
+## 系统自检（Phase 3 · FR-11）
+
+静态站没有 `/api/health`，所有检查在浏览器内完成（`lib/selfcheck.ts`）：
+
+- `getStatus()` 同步快照：`version / buildTime / lastBuild / commit`（构建期注入 `NEXT_PUBLIC_BUILD_INFO`）、`llmConfigured`、`keyValid?`、`topics`、`patents`、`storeOk / storeIssues`（浏览器端按与 CI `validate:patents` 相同的规则重新校验 `data/patents.json`）、`storageOk`、`historyCount`。
+- `probeKey()`：发一条 `max_tokens=1` 的最小请求验证 Key（`lib/llm.ts::testConnection` 返回结构化 `code`）；结果写入 `localStorage` 键 `aichemist.selfcheck.v1`（**只存 Key 指纹，不存 Key 本身**），12h 内命中缓存不重复请求，`force: true` 强制重检。401/402 → 无效，429/网络异常 → 无法确认（不等于 Key 无效）。
+- 展示位置：**设置弹窗**内嵌 `components/SelfCheckPanel.tsx`（版本/构建时间、专利库、Key 状态 +「重新检测」、本地存储与历史条数、运行模式）；**页脚**显示版本/构建时间与状态点（真值库 / Key / 本地存储），随中英切换。
+- 失败原因按错误码走 i18n（`sc.msg*`），英文界面不会出现中文提示；`storeOk=false` 时面板列出校验问题（最多 3 条）。
+
 ## 报告生成与导出（Phase 2）
 
 - 18 节报告模板（`rd-portfolio-rd-intelligence/templates/final_report_template.md`）**原样沿用**，prompt 由旧后端 `prompt_builder.py` 移植（`lib/prompts/report.ts` + `skill-reference.generated.ts`）。
@@ -56,8 +65,8 @@ npm run build              # 静态导出到 out/
 | 路径 | 说明 |
 |---|---|
 | `app/` | 根布局（含生产 CSP）、首页、全局样式（含 `.markdown-body` 报告排版） |
-| `components/` | Header / Home（4 屏状态机：input → patents → doc → report）/ InputStep / PatentsStep / **DocumentStep**（屏 3）/ ReportStep（屏 4）/ SettingsDialog / WorkflowProgress / SearchDemo / Footer |
-| `lib/` | `llm`（浏览器直连 + SSE 解析）、`patents`（真值检索）、`scoring`、`search`、`voc`、`doc`（重导出 `lib/doc/*`）、`history`（FR-08 历史记录）、`guards`（反编造守卫）、`settings`（BYOK）、`i18n`、`errors`、`download`、`selfcheck` |
+| `components/` | Header / Home（4 屏状态机：input → patents → doc → report）/ InputStep / PatentsStep / **DocumentStep**（屏 3）/ ReportStep（屏 4）/ SettingsDialog / **SelfCheckPanel**（FR-11）/ WorkflowProgress / SearchDemo / Footer |
+| `lib/` | `llm`（浏览器直连 + SSE 解析）、`patents`（真值检索）、`scoring`、`search`、`voc`、`doc`（重导出 `lib/doc/*`）、`history`（FR-08 历史记录）、`guards`（反编造守卫）、`settings`（BYOK）、`i18n`、`errors`、`download`、`selfcheck`（FR-11 系统自检） |
 | `lib/doc/` | `parse.ts`（PDF/docx/txt/md 浏览器解析 + 限长）、`analyze.ts`（AI 分析 + 归一化 + 降级 + 注入格式化） |
 | `lib/report/` | `sections`（18 节模板 + 4 段分组 + 完整性判定）、`generate`（4 段流式 + 续写 + 单段重试）、`verify`（引用校验） |
 | `lib/prompts/` | `report.ts`（system/user/分段/续写 prompt）、`voc.ts`、`doc.ts`（内部资料分析 prompt）、`skill-reference.generated.ts`（构建产物，勿手改） |

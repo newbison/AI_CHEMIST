@@ -101,15 +101,21 @@ export async function* streamChat(messages: ChatMessage[], opts: StreamOptions =
   }
 }
 
+export type TestFailCode = "NO_KEY" | "INVALID_KEY" | "NO_BALANCE" | "RATE_LIMITED" | "HTTP" | "NETWORK";
+
 export interface TestResult {
   ok: boolean;
   message: string;
+  /** 失败分类（FR-11 系统自检据此区分 Key 无效 / 余额不足 / 网络不可达）。 */
+  code?: TestFailCode;
 }
 
 /** "测试连接"：发一条 max_tokens=1 的最小请求验证 Key 可用（不产生实质费用）。 */
-export async function testConnection(apiKey: string): Promise<TestResult> {
+export async function testConnection(apiKey: string, signal?: AbortSignal): Promise<TestResult> {
   const key = apiKey.trim();
-  if (!key) return { ok: false, message: "请先填写 API Key" };
+  if (!key) return { ok: false, message: "请先填写 API Key", code: "NO_KEY" };
+  const timeout = AbortSignal.timeout(15000);
+  const merged = signal ? AbortSignal.any([signal, timeout]) : timeout;
   try {
     const res = await fetch(DEEPSEEK_ENDPOINT, {
       method: "POST",
@@ -120,15 +126,15 @@ export async function testConnection(apiKey: string): Promise<TestResult> {
         max_tokens: 1,
         stream: false,
       }),
-      signal: AbortSignal.timeout(15000),
+      signal: merged,
     });
     if (res.ok) return { ok: true, message: "连接成功，Key 可用" };
-    if (res.status === 401) return { ok: false, message: "Key 无效或已过期（401）" };
-    if (res.status === 402) return { ok: false, message: "账户余额不足（402）" };
-    if (res.status === 429) return { ok: false, message: "请求过于频繁（429），稍后再试" };
-    return { ok: false, message: `DeepSeek 返回 ${res.status}` };
+    if (res.status === 401) return { ok: false, message: "Key 无效或已过期（401）", code: "INVALID_KEY" };
+    if (res.status === 402) return { ok: false, message: "账户余额不足（402）", code: "NO_BALANCE" };
+    if (res.status === 429) return { ok: false, message: "请求过于频繁（429），稍后再试", code: "RATE_LIMITED" };
+    return { ok: false, message: `DeepSeek 返回 ${res.status}`, code: "HTTP" };
   } catch {
-    return { ok: false, message: "网络错误或超时，无法连接 DeepSeek" };
+    return { ok: false, message: "网络错误或超时，无法连接 DeepSeek", code: "NETWORK" };
   }
 }
 
