@@ -1,6 +1,6 @@
 # AI Chemist 2.0（webapp_next）
 
-从客户 VOC 到研发决策报告的**纯静态**应用：Next.js 静态导出 → GitHub Pages；中英双语（自动识别浏览器语言 + 顶栏切换）；浏览器直连 DeepSeek（自带 Key，BYOK）；专利真值来自 `data/patents.json`（15 篇均含 Google Patents 摘要 / 权利要求 / 说明书全文，打包进 JS，无网络请求）。
+从客户 VOC 到研发决策报告的**纯静态**应用：Next.js 静态导出 → GitHub Pages；中英双语（自动识别浏览器语言 + 顶栏切换）；浏览器直连 DeepSeek（自带 Key，BYOK）；专利真值来自 `data/patents.json`（3 个主题共 35 篇，均含 Google Patents 摘要 / 权利要求 / 说明书全文，打包进 JS，无网络请求）。
 
 > 需求与设计见 `../docs/rewrite/01-requirements-summary.md`、`../docs/rewrite/02-nodejs-rewrite-prd.md`（v1.1）。
 
@@ -84,6 +84,8 @@ npm run build              # 静态导出到 out/
 
 全文抓取约定（Google Patents）：
 
-- `patent_number` 用公开号（如 `CN119081598B`），申请号另存 `application_number`；`source_url` 指向 `https://patents.google.com/patent/<公开号>/zh`。
+- `patent_number` 用公开号（如 `CN119081598B` / `US10232093B2`），申请号另存 `application_number`；`source_url` 指向 `https://patents.google.com/patent/<公开号>/zh`（美国专利用 `/en`）。
+- 美国专利说明书动辄 5–20 万字符：`detail_text` 保留完整摘要与权利要求，说明书保留前 12000 字符并在文内标注截断；外观设计专利（`USD…`）无摘要，`[Abstract]` 写「外观设计专利，无摘要」，权利要求为「The ornamental design for …」。
+- `assignee`：美国专利按页面 Current Assignee 记为 `Solventum Intellectual Properties Company（原 3M Innovative Properties Company）`（2024 年 3M 医疗剥离后转至 Solventum）。
 - `detail_text` 固定格式：`[Abstract] …\n\n[Inventors] …\n\n[Assignee] …\n\n[Claims] …\n\n[Description] …`（`lib/prompts/report.ts::truncateDetail` 按预算截断 `[Description]` 之后的部分，前面原样保留）。
 - 摘要同步写入 `snippet`；`title / publication_date / inventors` 以 Google Patents 页面为准。

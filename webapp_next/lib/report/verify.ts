@@ -4,7 +4,7 @@
  */
 import type { Patent } from "../types";
 
-const PATENT_RE = /\b(CN|US|EP|WO|JP|KR|DE|GB|FR|CA|TW|AU)\s?[0-9][0-9A-Za-z/]{4,}/g;
+const PATENT_RE = /\b(CN|US|EP|WO|JP|KR|DE|GB|FR|CA|TW|AU)\s?D?[0-9][0-9A-Za-z/]{4,}/g;
 
 /** 专利号归一化：大写、去空白。 */
 export function normalizePatentNumber(raw: string): string {
@@ -26,12 +26,26 @@ function digitCount(s: string): number {
 export function extractPatentNumbers(markdown: string): string[] {
   const out: string[] = [];
   const seen = new Set<string>();
-  for (const m of (markdown || "").matchAll(PATENT_RE)) {
-    const num = normalizePatentNumber(m[0]);
-    if (digitCount(num) < 5) continue;
-    if (seen.has(num)) continue;
+  const push = (raw: string) => {
+    const num = normalizePatentNumber(raw);
+    if (digitCount(num) < 5 || seen.has(num)) return;
     seen.add(num);
     out.push(num);
+  };
+  for (const m of (markdown || "").matchAll(PATENT_RE)) {
+    // A 报告常写合并引用 "US9017771B2/US8541481B2"：按 "/" 拆开；
+    // 但 WO2021/123456A1 这类号码内的 "/" 不是分隔符（斜杠后不是国家码开头则拼回）。
+    const parts = m[0].split("/");
+    if (parts.length > 1) {
+      const merged: string[] = [parts[0]];
+      for (const part of parts.slice(1)) {
+        if (/^(CN|US|EP|WO|JP|KR|DE|GB|FR|CA|TW|AU)\s?[0-9]/i.test(part)) merged.push(part);
+        else merged[merged.length - 1] += "/" + part;
+      }
+      for (const raw of merged) push(raw);
+    } else {
+      push(m[0]);
+    }
   }
   return out;
 }

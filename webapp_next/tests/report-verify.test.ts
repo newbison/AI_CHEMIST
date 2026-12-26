@@ -40,6 +40,26 @@ describe("报告引用校验（lib/report/verify）", () => {
     ]);
   });
 
+  it("合并引用（US…/US…）按 / 拆开；WO2021/123456A1 的 / 不拆", () => {
+    const md = "见 US9017771B2/US8541481B2 与 US10232093B2/US10456509B2/US7947366B2，以及 WO2021/123456A1。";
+    expect(extractPatentNumbers(md)).toEqual([
+      "US9017771B2",
+      "US8541481B2",
+      "US10232093B2",
+      "US10456509B2",
+      "US7947366B2",
+      "WO2021/123456A1",
+    ]);
+  });
+
+  it("外观设计专利号（USD…S1）也能提取并校验", () => {
+    const md = "外观设计见 USD679403S1 与 US D737435 S1，另有 USD999999S1 不存在。";
+    expect(extractPatentNumbers(md)).toEqual(["USD679403S1", "USD737435", "USD999999S1"]);
+    const rep = verifyCitations(md, [patent("USD679403S1"), patent("USD737435S1")]);
+    expect(rep.ok).toBe(false);
+    expect(rep.unknown).toEqual(["USD999999S1"]);
+  });
+
   it("报告只引用入选专利 → ok（允许省略种类码）", () => {
     const md = "## 1. Executive Summary\n\nCN113698874A 的 180 天降解率 ≥ 90%；另见 CN113698874 与 CN102417801B。";
     const rep = verifyCitations(md, [patent("CN113698874A"), patent("CN102417801B")]);

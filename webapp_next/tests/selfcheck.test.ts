@@ -172,7 +172,7 @@ describe("FR-11 系统自检（lib/selfcheck）", () => {
       expect(s.storeOk).toBe(true);
       expect(s.storeIssues).toEqual([]);
       expect(s.patents).toBeGreaterThan(0);
-      expect(s.topics.length).toBe(2);
+      expect(s.topics.length).toBe(3);
     });
   });
 
