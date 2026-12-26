@@ -164,14 +164,7 @@ export function parseMarkdown(markdown: string): Block[] {
       while (i < lines.length) {
         const cur = lines[i];
         const m = ordered ? OL_RE.exec(cur) : UL_RE.exec(cur);
-        if (!m) {
-          // 允许任意列表标记混排（模型偶尔 - 与 1. 混用）
-          const alt = ordered ? UL_RE.exec(cur) : OL_RE.exec(cur);
-          if (!alt) break;
-          items.push({ text: alt[2].trim(), level: Math.floor(alt[1].length / 2) });
-          i++;
-          continue;
-        }
+        if (!m) break; // 标记类型切换（- 与 1. 混排）时结束当前列表，另起一个列表块
         items.push({ text: m[2].trim(), level: Math.floor(m[1].length / 2) });
         i++;
       }

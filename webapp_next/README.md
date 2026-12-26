@@ -49,6 +49,7 @@ npm run build              # 静态导出到 out/
 - 4 段流式：§1–5 / §6–8 / §9–12 / §13–18，每段独立调用（`max_tokens=2400`），缺章节自动续写一次，单段失败可只重试该段。
 - 引用校验：报告中出现的专利号必须 ⊆ 已勾选专利，否则页面标红（`lib/report/verify.ts`）。
 - 导出全在浏览器完成：Word（`docx`）、PPT（`pptxgenjs`）、Markdown；`docx`/`pptxgenjs` 动态 import，不进首屏包。
+- PPT（`lib/export/pptx.ts`）：16:9 编辑式版式（墨绿封面 / 双栏目录 / 眉标标题 / 页脚页码）；正文按 12.5pt 舒适字号排版，分页依据「文本实测高度」而非固定条数，表格列宽按内容长度加权（短列保底不拆专利号）、行高按单元格换行数计算、跨页自动重复表头；保留行内粗体、有序列表编号与中文弯引号，注释块（blockquote）单独成块，小标题与后续内容绑定避免页尾孤行。
 - 修改 `rd-portfolio-rd-intelligence/` 或 `patent-xy-extraction-skill/` 后执行 `npm run build:prompts` 重新生成内嵌参考材料（CI 用 `validate:prompts` 门禁）。
 
 ## 上线（GitHub Pages）

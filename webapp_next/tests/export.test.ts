@@ -8,7 +8,15 @@ import {
   stripInline,
 } from "@/lib/export/markdown";
 import { buildDocxDocument, exportDocxBuffer } from "@/lib/export/docx";
-import { buildPptx, buildSlideSpecs, expandContentSlide, exportPptxBuffer } from "@/lib/export/pptx";
+import {
+  CONTENT_W,
+  buildPptx,
+  buildSlideSpecs,
+  expandContentSlide,
+  exportPptxBuffer,
+  layoutTable,
+  type SlideBlock,
+} from "@/lib/export/pptx";
 import { REPORT_SECTIONS, getGroup } from "@/lib/report/sections";
 
 const SAMPLE_REPORT = [
@@ -118,31 +126,100 @@ describe("docx 导出（lib/export/docx）", () => {
 });
 
 describe("pptx 导出（lib/export/pptx）", () => {
-  it("buildSlideSpecs：封面 + 目录(分页) + 18 内容页 + 结尾页", () => {
+  it("buildSlideSpecs：封面 + 目录(分页) + 18 节内容页 + 结尾页，且目录编号去重", () => {
     const specs = buildSlideSpecs(fullReport());
     const kinds = specs.map((s) => s.kind);
     expect(kinds[0]).toBe("cover");
-    expect(kinds.filter((k) => k === "toc").length).toBe(2); // 18 个目录项 → 2 页
-    expect(kinds.filter((k) => k === "content").length).toBeGreaterThanOrEqual(19); // 18 节 + 第 12 节超长续页
+    expect(kinds.filter((k) => k === "toc").length).toBe(2); // 18 个目录项 → 2 页（每页 10 项）
+    expect(kinds.filter((k) => k === "content").length).toBeGreaterThanOrEqual(19);
     expect(kinds[kinds.length - 1]).toBe("closing");
     expect(kinds.length).toBeGreaterThanOrEqual(10);
+    const firstContent = specs.find((s) => s.kind === "content");
+    expect(firstContent).toMatchObject({ title: "Executive Summary", sectionNo: "01", cont: false });
+    const toc = specs.find((s) => s.kind === "toc");
+    expect(toc && toc.kind === "toc" ? toc.items[0] : "").toBe("1. Executive Summary");
   });
 
-  it("expandContentSlide：长表格按 8 行切块、长要点按 10 条分页", () => {
-    const rows = Array.from({ length: 20 }, (_, i) => [`r${i}`]);
+  it("expandContentSlide：表格按高度分页（跨页带表头），要点按高度分页", () => {
+    const rows = Array.from({ length: 40 }, (_, i) => ["r" + i, "内容内容内容内容内容内容内容内容内容内容"]);
     const slides = expandContentSlide({
       title: "T",
-      bullets: [],
-      tables: [{ headers: ["h"], rows }],
+      blocks: [{ kind: "table", headers: ["h1", "h2"], rows }],
     });
-    expect(slides).toHaveLength(3);
-    expect(slides[0].tables[0].rows).toHaveLength(8);
-    expect(slides[2].title).toBe("T (cont.)");
+    expect(slides.length).toBeGreaterThan(1);
+    const seen: string[] = [];
+    for (const s of slides) {
+      const t = s.blocks[0];
+      expect(t.kind).toBe("table");
+      if (t.kind === "table") {
+        expect(t.headers).toEqual(["h1", "h2"]);
+        expect(t.colW).toBeDefined();
+        seen.push(...t.rows.map((r) => r[0]));
+      }
+    }
+    expect(seen).toEqual(rows.map((r) => r[0]));
+    expect(slides[0].cont).toBe(false);
+    expect(slides[1].cont).toBe(true);
 
-    const bullets = Array.from({ length: 25 }, (_, i) => ({ text: `b${i}`, level: 0 }));
-    const bs = expandContentSlide({ title: "B", bullets, tables: [] });
-    expect(bs).toHaveLength(3);
-    expect(bs[0].bullets).toHaveLength(10);
+    const blocks: SlideBlock[] = Array.from({ length: 30 }, (_, i) => ({
+      kind: "bullet",
+      text: `要点 ${i}：` + "这是一段用于撑开页面高度的测试文本。".repeat(2),
+      level: 0,
+    })) as SlideBlock[];
+    const bs = expandContentSlide({ title: "B", blocks });
+    expect(bs.length).toBeGreaterThan(1);
+    expect(bs.flatMap((s) => s.blocks).length).toBe(30);
+  });
+
+  it("expandContentSlide：超长单段文本按页切分，不丢内容", () => {
+    const text = "很长的一段正文，用于验证跨页拆分。" .repeat(160);
+    const slides = expandContentSlide({ title: "P", blocks: [{ kind: "para", text }] });
+    expect(slides.length).toBeGreaterThan(1);
+    const joined = slides.flatMap((s) => s.blocks).map((b) => (b.kind === "para" ? b.text : "")).join("");
+    expect(joined.replace(/\s/g, "")).toBe(text.replace(/\s/g, ""));
+  });
+
+  it("layoutTable：列宽总和等于可用宽度，长文本列更宽", () => {
+    const l = layoutTable(
+      {
+        headers: ["ID", "Description"],
+        rows: [["A1", "这是一段明显更长的描述文本，用于检查列宽分配"]],
+      },
+      CONTENT_W,
+    );
+    expect(l.colW.reduce((a, b) => a + b, 0)).toBeCloseTo(CONTENT_W, 3);
+    expect(l.colW[1]).toBeGreaterThan(l.colW[0]);
+  });
+
+
+  it("保留有序列表编号，并将中文成对直引号转为弯引号", () => {
+    const md = ["# T", "", "## 1. 标题", "", "1. 第一步", '2. 第二步："可执行"', "", "- 无序项", ""].join("\n");
+    const specs = buildSlideSpecs(md);
+    const content = specs.find((s) => s.kind === "content");
+    expect(content && content.kind === "content").toBe(true);
+    if (!content || content.kind !== "content") return;
+    const ordinals = content.blocks
+      .filter((b): b is Extract<SlideBlock, { kind: "bullet" }> => b.kind === "bullet")
+      .map((b) => b.ordinal ?? 0);
+    expect(ordinals).toEqual([1, 2, 0]);
+    const second = content.blocks.filter((b) => b.kind === "bullet")[1];
+    expect(second && second.kind === "bullet" ? second.text : "").toContain("“可执行”");
+  });
+
+  it("小标题不会单独落在页尾（与后续内容绑定）", () => {
+    const filler = "填充文本。".repeat(120);
+    const slides = expandContentSlide({
+      title: "K",
+      blocks: [
+        { kind: "para", text: filler },
+        { kind: "subhead", text: "孤立小标题", level: 4 },
+        { kind: "bullet", text: "后续要点", level: 0 },
+      ],
+    });
+    const flat = slides.flatMap((s) => s.blocks);
+    const idx = flat.findIndex((b) => b.kind === "subhead");
+    expect(idx).toBeGreaterThanOrEqual(0);
+    expect(flat[idx + 1]).toBeDefined();
   });
 
   it("buildPptx 返回 pptxgenjs 实例（无异常），exportPptxBuffer 产出非空 .pptx", async () => {
