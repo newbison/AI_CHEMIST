@@ -70,7 +70,8 @@ export function buildReportSystemPrompt(lang: Lang): string {
 }
 
 /** 原样移植 _truncate_detail：保留 Abstract+Claims，按预算截断 Description。 */
-export function truncateDetail(detailText: string, descBudget: number): string {
+export function truncateDetail(detailText: string, descBudget: number, lang: Lang = "zh"): string {
+  const zh = lang === "zh";
   if (descBudget >= 5000) return detailText;
 
   let descStart = detailText.indexOf("\n[Description] ");
@@ -81,12 +82,12 @@ export function truncateDetail(detailText: string, descBudget: number): string {
   const description = detailText.slice(descStart);
 
   if (descBudget === 0) {
-    return `${beforeDesc}\n[Description] (已截断，共省略 ${description.length} 字符)`;
+    return `${beforeDesc}\n[Description] (${zh ? `已截断，共省略 ${description.length} 字符` : `truncated, ${description.length} characters omitted`})`;
   }
 
   let truncated = description.slice(0, descBudget);
   const omitted = description.length - truncated.length;
-  if (omitted > 0) truncated += `...(省略 ${omitted} 字符)`;
+  if (omitted > 0) truncated += zh ? `...(省略 ${omitted} 字符)` : `...(${omitted} characters omitted)`;
   return `${beforeDesc}\n${truncated}`;
 }
 
@@ -95,7 +96,9 @@ export function buildReportUserPrompt(
   voc: string,
   patents: ReportPatent[],
   docAnalysis?: string | null,
+  lang: Lang = "zh",
 ): string {
+  const zh = lang === "zh";
   const parts: string[] = [];
 
   const withDetail = patents.filter((p) => Boolean(p.detail_text)).length;
@@ -104,44 +107,78 @@ export function buildReportUserPrompt(
   if (patents.length === 0) {
     // FR-03 边界：未勾选任何专利时，唯一证据是屏 3 的内部资料（不虚构专利证据）
     parts.push(
-      "# 任务：基于用户上传的内部资料生成 R&D 智能报告\n\n" +
-        "本次**没有勾选任何专利**，唯一证据来源是下文的「用户上传的参考资料分析」。\n\n" +
-        "## 关键要求\n" +
-        "- 所有技术结论只能基于该内部资料；资料没写的，明确写「基于现有数据不足以完成此章节，建议补充 XX 实验或专利检索」\n" +
-        "- **不得引用或编造任何专利号**（本次没有任何专利证据）；引用资料时写「内部资料」或文档名\n" +
-        "- 每条发现标注层级（[事实]/[抽取]/[推断]/[假设]/[DOE]），并注明来自内部资料而非专利披露\n" +
-        "- 写具体数值与测试条件；没有就写没有，不要泛泛而谈\n\n" +
-        "报告结构遵循 final_report_template。直接输出报告正文。",
+      zh
+        ? "# 任务：基于用户上传的内部资料生成 R&D 智能报告\n\n" +
+            "本次**没有勾选任何专利**，唯一证据来源是下文的「用户上传的参考资料分析」。\n\n" +
+            "## 关键要求\n" +
+            "- 所有技术结论只能基于该内部资料；资料没写的，明确写「基于现有数据不足以完成此章节，建议补充 XX 实验或专利检索」\n" +
+            "- **不得引用或编造任何专利号**（本次没有任何专利证据）；引用资料时写「内部资料」或文档名\n" +
+            "- 每条发现标注层级（[事实]/[抽取]/[推断]/[假设]/[DOE]），并注明来自内部资料而非专利披露\n" +
+            "- 写具体数值与测试条件；没有就写没有，不要泛泛而谈\n\n" +
+            "报告结构遵循 final_report_template。直接输出报告正文。"
+        : "# Task: write an R&D intelligence report from the user-uploaded internal document\n\n" +
+            "**No patents were selected** for this run; the only evidence source is the \"Analysis of the user-uploaded reference document\" below.\n\n" +
+            "## Key requirements\n" +
+            "- Base every technical conclusion solely on that internal document; where it is silent, state \"Based on the available data this section cannot be completed; run XX experiment or a patent search\"\n" +
+            "- **Do not cite or invent any patent numbers** (there is no patent evidence this run); when citing the document, write \"internal document\" or the document name\n" +
+            "- Tag each finding with its level ([Fact]/[Extraction]/[Inference]/[Hypothesis]/[DOE]) and note that it comes from the internal document, not a patent disclosure\n" +
+            "- Give concrete values and test conditions; if absent, say so — no vague statements\n\n" +
+            "Follow final_report_template for the report structure. Output the report body directly.",
     );
   } else {
     parts.push(
-      "# 任务：深度分析专利并生成 R&D 智能报告\n\n" +
-        `下方共有 ${patents.length} 篇专利（其中 ${withDetail} 篇包含完整文本）。\n` +
-      `**重要：你只需要深度分析其中最相关的 ${maxDeep} 篇，其余的可简要归类。**\n\n` +
-      "## 工作流程\n" +
-      `1. 快速浏览所有 ${patents.length} 篇专利的摘要，按与 VOC 的相关性排序\n` +
-      `2. 选出最相关的 ${maxDeep} 篇，逐篇阅读完整文本（Claims + Description）\n` +
-      "3. 对每篇深度分析的专利，抽取 X→Y 关系并标注层级\n" +
-      "4. 横向比较不同专利的技术方案\n" +
-      "5. 生成完整报告\n\n" +
-      "## 关键要求\n" +
-      "- **深度分析**：对选中的专利，逐篇提取具体的 X（材料/组分/工艺参数）" +
-      "  → Y（性能/效果）数值关系，标注层级（事实/抽取/推断/假设/DOE）\n" +
-      "- **必须引用专利号**：每条技术发现标注来源专利号\n" +
-      "- **写具体数值**：不要写「提高了粘接力」，要写「粘接力从 3.2N/cm 提升到 8.7N/cm」\n" +
-      "- **横向对比**：用表格比较不同专利的技术方案、性能数据、适用场景\n" +
-      "- **不要泛泛而谈**：禁止「该领域有多种方案」这类空话\n" +
-      "- **每个章节都要有内容**：不要输出空章节。如果某个章节没有足够信息，" +
-      "写明「基于现有专利数据不足以完成此章节，建议补充 XX 实验」\n\n" +
-      "报告结构遵循 final_report_template。" +
-      "直接输出报告正文。",
+      zh
+        ? "# 任务：深度分析专利并生成 R&D 智能报告\n\n" +
+            `下方共有 ${patents.length} 篇专利（其中 ${withDetail} 篇包含完整文本）。\n` +
+            `**重要：你只需要深度分析其中最相关的 ${maxDeep} 篇，其余的可简要归类。**\n\n` +
+            "## 工作流程\n" +
+            `1. 快速浏览所有 ${patents.length} 篇专利的摘要，按与 VOC 的相关性排序\n` +
+            `2. 选出最相关的 ${maxDeep} 篇，逐篇阅读完整文本（Claims + Description）\n` +
+            "3. 对每篇深度分析的专利，抽取 X→Y 关系并标注层级\n" +
+            "4. 横向比较不同专利的技术方案\n" +
+            "5. 生成完整报告\n\n" +
+            "## 关键要求\n" +
+            "- **深度分析**：对选中的专利，逐篇提取具体的 X（材料/组分/工艺参数）" +
+            "  → Y（性能/效果）数值关系，标注层级（事实/抽取/推断/假设/DOE）\n" +
+            "- **必须引用专利号**：每条技术发现标注来源专利号\n" +
+            "- **写具体数值**：不要写「提高了粘接力」，要写「粘接力从 3.2N/cm 提升到 8.7N/cm」\n" +
+            "- **横向对比**：用表格比较不同专利的技术方案、性能数据、适用场景\n" +
+            "- **不要泛泛而谈**：禁止「该领域有多种方案」这类空话\n" +
+            "- **每个章节都要有内容**：不要输出空章节。如果某个章节没有足够信息，" +
+            "写明「基于现有专利数据不足以完成此章节，建议补充 XX 实验」\n\n" +
+            "报告结构遵循 final_report_template。" +
+            "直接输出报告正文。"
+        : "# Task: analyze the selected patents in depth and write an R&D intelligence report\n\n" +
+            `There are ${patents.length} patents below (${withDetail} with full text).\n` +
+            `**Important: analyze only the ${maxDeep} most relevant patents in depth; briefly group the rest.**\n\n` +
+            "## Workflow\n" +
+            `1. Quickly scan the abstracts of all ${patents.length} patents and rank them by relevance to the VOC\n` +
+            `2. Pick the ${maxDeep} most relevant ones and read their full text (Claims + Description)\n` +
+            "3. For each analyzed patent, extract X→Y relations and tag their evidence levels\n" +
+            "4. Compare technical approaches across patents\n" +
+            "5. Write the complete report\n\n" +
+            "## Key requirements\n" +
+            "- **Analyze in depth**: for each selected patent, extract concrete X (materials / components / process parameters)" +
+            "  → Y (performance / effect) relationships with evidence levels (Fact/Extraction/Inference/Hypothesis/DOE)\n" +
+            "- **Cite patent numbers**: every technical finding must name its source patent number\n" +
+            "- **Use concrete numbers**: do not write \"improved adhesion\"; write \"adhesion increased from 3.2 N/cm to 8.7 N/cm\"\n" +
+            "- **Compare across patents**: use tables to compare technical approaches, performance data and applicable scenarios\n" +
+            "- **No vague statements**: avoid filler such as \"many approaches exist in this field\"\n" +
+            "- **Every section must have content**: no empty sections. If a section lacks enough information, " +
+            "state \"Based on the available patent data this section cannot be completed; run XX experiment\"\n\n" +
+            "Follow final_report_template for the report structure. " +
+            "Output the report body directly.",
     );
   }
 
-  parts.push(`# 用户 VOC\n\n${voc}\n`);
+  parts.push(zh ? `# 用户 VOC\n\n${voc}\n` : `# User VOC\n\n${voc}\n`);
 
   if (docAnalysis) {
-    parts.push(`# 用户上传的参考资料分析\n\n${docAnalysis}\n`);
+    parts.push(
+      zh
+        ? `# 用户上传的参考资料分析\n\n${docAnalysis}\n`
+        : `# Analysis of the user-uploaded reference document\n\n${docAnalysis}\n`,
+    );
   }
 
   // 智能截断预算（与旧版一致）
@@ -152,19 +189,31 @@ export function buildReportUserPrompt(
   else descBudget = 5000;
 
   if (patents.length > 0) {
-    parts.push(`# 入选专利（共 ${patents.length} 篇，${withDetail} 篇有完整文本）\n`);
+    parts.push(
+      zh
+        ? `# 入选专利（共 ${patents.length} 篇，${withDetail} 篇有完整文本）\n`
+        : `# Selected patents (${patents.length} total, ${withDetail} with full text)\n`,
+    );
     patents.forEach((p, idx) => {
       const hasDetail = Boolean(p.detail_text);
-      const marker = hasDetail ? "【完整文本】" : "【仅摘要】";
-      let block =
-        `## 专利 ${idx + 1}: ${n(p.patent_number)} ${marker}\n` +
-        `- 标题: ${n(p.title)}\n` +
-        `- 受让人: ${n(p.assignee)}\n` +
-        `- 公开日: ${n(p.publication_date)}\n` +
-        `- 来源: ${n(p.source)} | ${n(p.source_url)}\n` +
-        `- 摘要/片段:\n${n(p.snippet)}\n`;
+      const marker = hasDetail ? (zh ? "【完整文本】" : "[Full text]") : zh ? "【仅摘要】" : "[Abstract only]";
+      let block = zh
+        ? `## 专利 ${idx + 1}: ${n(p.patent_number)} ${marker}\n` +
+          `- 标题: ${n(p.title)}\n` +
+          `- 受让人: ${n(p.assignee)}\n` +
+          `- 公开日: ${n(p.publication_date)}\n` +
+          `- 来源: ${n(p.source)} | ${n(p.source_url)}\n` +
+          `- 摘要/片段:\n${n(p.snippet)}\n`
+        : `## Patent ${idx + 1}: ${n(p.patent_number)} ${marker}\n` +
+          `- Title: ${n(p.title)}\n` +
+          `- Assignee: ${n(p.assignee)}\n` +
+          `- Publication date: ${n(p.publication_date)}\n` +
+          `- Source: ${n(p.source)} | ${n(p.source_url)}\n` +
+          `- Abstract / excerpt:\n${n(p.snippet)}\n`;
       if (hasDetail && p.detail_text) {
-        block += `- 详情文本:\n${truncateDetail(p.detail_text, descBudget)}\n`;
+        block += zh
+          ? `- 详情文本:\n${truncateDetail(p.detail_text, descBudget, lang)}\n`
+          : `- Full text:\n${truncateDetail(p.detail_text, descBudget, lang)}\n`;
       }
       parts.push(block);
     });

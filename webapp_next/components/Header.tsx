@@ -28,7 +28,7 @@ export default function Header({ lang, onLangChange, onOpenSettings, llmConfigur
           <div
             className="flex items-center rounded-full border border-slate-200 bg-slate-100 p-0.5 text-xs font-medium"
             role="group"
-            aria-label="Language"
+            aria-label={t(lang, "nav.language")}
           >
             {(["zh", "en"] as const).map((l) => (
               <button

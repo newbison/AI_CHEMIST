@@ -87,7 +87,7 @@ function Results({ lang, result }: { lang: Lang; result: SearchResult }) {
         <div className="flex items-center gap-2 text-sm font-medium text-slate-700">
           <span className="h-1.5 w-1.5 rounded-full bg-amber-400" aria-hidden />
           {t(lang, "demo.miss")}
-          <span className="font-mono text-xs text-slate-400">matched_topic = null</span>
+          <span className="font-mono text-xs text-slate-400">{t(lang, "demo.noMatchTag")}</span>
         </div>
         <p className="mt-1.5 text-[13px] leading-6 text-slate-500">{t(lang, "demo.missHint")}</p>
       </div>
@@ -132,7 +132,9 @@ function Results({ lang, result }: { lang: Lang; result: SearchResult }) {
               >
                 {t(lang, "demo.link")}
               </a>
-              <span className="text-slate-400">retrieved {p.retrieved_date || "—"}</span>
+              <span className="text-slate-400">
+                {t(lang, "demo.retrieved")} {p.retrieved_date || "—"}
+              </span>
             </div>
           </li>
         ))}

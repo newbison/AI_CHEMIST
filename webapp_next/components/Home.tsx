@@ -75,7 +75,27 @@ export default function Home() {
   const lang: Lang = settings.lang;
   const llmConfigured = settings.apiKey.trim().length > 0;
 
-  const handleLang = useCallback((next: Lang) => setSettings(saveSettings({ lang: next })), []);
+  /** 同步 <html lang> 与页面标题 / 描述（单页应用内切换语言时让浏览器与 SEO 元信息跟随）。 */
+  useEffect(() => {
+    document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
+    document.title = t(lang, "meta.title");
+    const meta = document.querySelector('meta[name="description"]');
+    if (meta) meta.setAttribute("content", t(lang, "meta.desc"));
+  }, [lang]);
+
+  const handleLang = useCallback((next: Lang) => {
+    setSettings(saveSettings({ lang: next }));
+    // 手动切换后清掉分享链接里的 ?lang=，否则刷新会被链接参数重新覆盖
+    try {
+      const url = new URL(window.location.href);
+      if (url.searchParams.has("lang")) {
+        url.searchParams.delete("lang");
+        window.history.replaceState(null, "", url.toString());
+      }
+    } catch {
+      /* 忽略 history 异常 */
+    }
+  }, []);
   const handleSaveKey = useCallback(
     (apiKey: string, rememberKey: boolean) => setSettings(saveSettings({ apiKey, rememberKey })),
     [],

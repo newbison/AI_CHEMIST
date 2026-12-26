@@ -1,11 +1,40 @@
 export type Lang = "zh" | "en";
 
+export const LANGS: readonly Lang[] = ["zh", "en"];
+
+/** 校验任意输入是否为受支持的语言代码。 */
+export function normalizeLang(v: unknown): Lang | null {
+  return v === "zh" || v === "en" ? v : null;
+}
+
+/**
+ * 决定初始语言，优先级：URL ?lang= → 本地已保存 → 浏览器语言 → 中文兜底。
+ * 纯函数便于测试；detectInitialLang 在 settings.ts 里接 window。
+ */
+export function detectLang(opts: {
+  query?: string | null;
+  stored?: string | null;
+  browser?: string | null;
+}): Lang {
+  const q = normalizeLang(opts.query);
+  if (q) return q;
+  const s = normalizeLang(opts.stored);
+  if (s) return s;
+  const b = (opts.browser ?? "").trim().toLowerCase();
+  if (b) return b.startsWith("zh") ? "zh" : "en";
+  return "zh";
+}
+
 /**
  * 双语字典（FR-07）：纯字典文件，不引 i18n 框架。
  * 新增文案时 zh / en 两边同步补齐（类型会强制要求 key 一致）。
  */
 const zh = {
+  "meta.title": "AI Chemist — 从客户 VOC 到研发决策",
+  "meta.desc":
+    "以真实、可追溯的专利为证据的 R&D 情报助手：VOC → CTQ → X-Y → DOE → 报告。纯静态站点，浏览器直连 DeepSeek。",
   "brand.tagline": "研发情报 · 从 VOC 到决策",
+  "nav.language": "语言",
   "nav.apiKey": "API Key",
   "nav.settings": "设置",
 
@@ -54,6 +83,8 @@ const zh = {
   "demo.miss": "未命中已核实主题",
   "demo.missHint":
     "该主题暂无已核实的专利缓存。系统不会用 AI 编造填充 —— 可等待文档上传（Phase 3）或扩充真值库。",
+  "demo.noMatchTag": "matched_topic = null",
+  "demo.retrieved": "抓取于",
   "demo.link": "查看来源 ↗",
   "demo.noAssignee": "受让人未公开 / 待核实",
   "demo.verified": "真实 · 已核实",
@@ -112,6 +143,7 @@ const zh = {
   "in.setKey": "去配置 Key",
   "in.clarifyTitle": "确认应用场景（Gate 2）",
   "in.clarifyHint": "AI 发现你的 VOC 存在这些歧义。选择最贴近的方向，或自定义补充；也可以跳过。",
+  "in.customPrefix": "（自定义）",
   "in.custom": "以上都不符合，自定义补充",
   "in.customPlaceholder": "例如：动力电池电芯，85°C/72h 电解液浸泡不脱落",
   "in.submitAnswers": "合成量化 VOC（CTQ）",
@@ -283,6 +315,9 @@ const zh = {
   "rp.waiting": "等待生成…",
   "rp.back": "返回选专利",
   "rp.home": "返回首页",
+  "rp.rawVocPrefix": "客户原始 VOC：",
+  "rp.fallbackTitle": "R&D 智能报告",
+  "rp.exportToc": "目录 · CONTENTS",
   "rp.restored": "已从历史记录恢复",
   "rp.savedHistory": "已保存到历史记录（本机最近 10 份）",
 };
@@ -290,7 +325,11 @@ const zh = {
 type DictKey = keyof typeof zh;
 
 const en: Record<DictKey, string> = {
+  "meta.title": "AI Chemist — From Customer VOC to R&D Decisions",
+  "meta.desc":
+    "An R&D intelligence assistant grounded in real, traceable patents: VOC → CTQ → X-Y → DOE → report. Pure static site; your browser talks to DeepSeek directly.",
   "brand.tagline": "R&D intelligence · from VOC to decision",
+  "nav.language": "Language",
   "nav.apiKey": "API Key",
   "nav.settings": "Settings",
 
@@ -339,6 +378,8 @@ const en: Record<DictKey, string> = {
   "demo.miss": "No verified topic matched",
   "demo.missHint":
     "No verified patent cache covers this topic yet. The app will not fill the gap with AI-invented patents — upload a document (Phase 3) or extend the truth store.",
+  "demo.noMatchTag": "matched_topic = null",
+  "demo.retrieved": "retrieved",
   "demo.link": "View source ↗",
   "demo.noAssignee": "Assignee not published / unverified",
   "demo.verified": "Real · verified",
@@ -386,6 +427,7 @@ const en: Record<DictKey, string> = {
   "in.setKey": "Configure key",
   "in.clarifyTitle": "Confirm the application scenario (Gate 2)",
   "in.clarifyHint": "AI found these ambiguities. Pick the closest direction, or add your own; you can also skip.",
+  "in.customPrefix": "(custom)",
   "in.custom": "None of the above — custom answer",
   "in.customPlaceholder": "e.g. EV battery cells, 85°C/72h electrolyte soak without peeling",
   "in.submitAnswers": "Draft the measurable CTQ",
@@ -557,6 +599,9 @@ const en: Record<DictKey, string> = {
   "rp.waiting": "Waiting to generate…",
   "rp.back": "Back to patents",
   "rp.home": "Back to home",
+  "rp.rawVocPrefix": "Customer's original VOC: ",
+  "rp.fallbackTitle": "R&D Intelligence Report",
+  "rp.exportToc": "CONTENTS",
   "rp.restored": "Restored from history",
   "rp.savedHistory": "Saved to history (last 10, this browser)",
 

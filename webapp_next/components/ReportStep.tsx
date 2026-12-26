@@ -147,7 +147,7 @@ export default function ReportStep({
     () => ({
       voc:
         outcome.ctq && outcome.ctq !== outcome.voc
-          ? `${outcome.ctq}\n\n客户原始 VOC：${outcome.voc}`
+          ? `${outcome.ctq}\n\n${t(lang, "rp.rawVocPrefix")}${outcome.voc}`
           : outcome.voc,
       patents: selectedPatents,
       docAnalysis,
@@ -291,7 +291,7 @@ export default function ReportStep({
     setExportError(null);
     try {
       const now = new Date();
-      const title = extractReportTitle(markdown, lang === "zh" ? "R&D 智能报告" : "R&D Intelligence Report");
+      const title = extractReportTitle(markdown, t(lang, "rp.fallbackTitle"));
       if (kind === "md") {
         const blob = new Blob([markdown], { type: "text/markdown;charset=utf-8" });
         downloadBlob(blob, exportFileName("md", now));
@@ -301,6 +301,7 @@ export default function ReportStep({
           title,
           subtitle: "R&D Portfolio Intelligence Report",
           date: now,
+          lang,
         });
         downloadBlob(blob, exportFileName("docx", now));
       } else {
@@ -309,7 +310,8 @@ export default function ReportStep({
           title,
           subtitle: "R&D Portfolio Intelligence Report",
           date: now.toISOString().slice(0, 10),
-          tocTitle: lang === "zh" ? "目录 · CONTENTS" : "CONTENTS",
+          tocTitle: t(lang, "rp.exportToc"),
+          lang,
         });
         downloadBlob(blob, exportFileName("pptx", now));
       }

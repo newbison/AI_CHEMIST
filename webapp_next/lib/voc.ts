@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { Lang } from "./i18n";
 import { chatJson, isFatalAppError } from "./json";
 import { clarifyPrompt, enrichPrompt, strategiesPrompt } from "./prompts/voc";
 import type {
@@ -19,6 +20,8 @@ import type {
 
 export interface VocCallOptions {
   signal?: AbortSignal;
+  /** 输出语言（默认中文）；英文模式下提示词与降级文案均为英文。 */
+  lang?: Lang;
 }
 
 /* ------------------------------ zod schemas ------------------------------ */
@@ -64,9 +67,12 @@ function naiveKeywords(voc: string): string {
   return voc.replace(/[\r\n]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 60);
 }
 
-function cleanStrategy(s: { angle?: string; query: string; rationale?: string }): SearchStrategy {
+function cleanStrategy(
+  s: { angle?: string; query: string; rationale?: string },
+  lang: Lang = "zh",
+): SearchStrategy {
   return {
-    angle: (s.angle ?? "").trim() || "未命名角度",
+    angle: (s.angle ?? "").trim() || (lang === "zh" ? "未命名角度" : "Unnamed angle"),
     query: s.query.trim(),
     rationale: (s.rationale ?? "").trim(),
   };
@@ -83,7 +89,7 @@ export async function clarifyVoc(
 
   try {
     const raw = await chatJson(
-      [{ role: "user", content: clarifyPrompt(voc, input.numQuestions ?? 4) }],
+      [{ role: "user", content: clarifyPrompt(voc, input.numQuestions ?? 4, opts.lang ?? "zh") }],
       clarifySchema,
       { signal: opts.signal, temperature: 0.3, maxTokens: 2048 },
     );
@@ -119,7 +125,7 @@ export async function enrichVoc(
 
   try {
     const raw = await chatJson(
-      [{ role: "user", content: enrichPrompt(voc, qaText) }],
+      [{ role: "user", content: enrichPrompt(voc, qaText, opts.lang ?? "zh") }],
       enrichSchema,
       { signal: opts.signal, temperature: 0.2, maxTokens: 2048 },
     );
@@ -132,9 +138,10 @@ export async function enrichVoc(
   } catch (e) {
     if (isFatalAppError(e)) throw e;
     // 降级：保留原文 + 简单拼接答案，不丢用户信息
+    const en = opts.lang === "en";
     return {
-      enriched_voc: `${voc}\n\n【澄清补充】\n${qaText}`,
-      changes: ["AI 解析失败，已把澄清答案直接拼接在原文后"],
+      enriched_voc: en ? `${voc}\n\n[Clarification answers]\n${qaText}` : `${voc}\n\n【澄清补充】\n${qaText}`,
+      changes: [en ? "AI parsing failed — clarification answers were appended to the original VOC" : "AI 解析失败，已把澄清答案直接拼接在原文后"],
       degraded: true,
     };
   }
@@ -150,13 +157,14 @@ export async function strategies(
   const fallback = naiveKeywords(voc);
   if (!voc) return { strategies: [], fallback_keywords: "", degraded: false };
 
+  const lang = opts.lang ?? "zh";
   try {
     const raw = await chatJson(
-      [{ role: "user", content: strategiesPrompt(voc, input.ctq, input.numAngles ?? 4) }],
+      [{ role: "user", content: strategiesPrompt(voc, input.ctq, input.numAngles ?? 4, lang) }],
       strategiesSchema,
       { signal: opts.signal, temperature: 0.2, maxTokens: 1024 },
     );
-    const list = raw.strategies.slice(0, 5).map(cleanStrategy).filter((s) => s.query.length > 0);
+    const list = raw.strategies.slice(0, 5).map((s) => cleanStrategy(s, lang)).filter((s) => s.query.length > 0);
     const keywords = raw.fallback_keywords.trim() || fallback;
     if (list.length === 0) {
       return { strategies: [], fallback_keywords: keywords, degraded: true };

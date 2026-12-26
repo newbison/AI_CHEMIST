@@ -155,7 +155,7 @@ export async function generateReport(
   for (let i = startGroup - 1; i < REPORT_GROUP_COUNT; i++) groups[i] = "";
 
   const system = buildReportSystemPrompt(input.lang);
-  const baseUser = buildReportUserPrompt(input.voc, input.patents, input.docAnalysis);
+  const baseUser = buildReportUserPrompt(input.voc, input.patents, input.docAnalysis, input.lang);
   const incomplete: { index: number; missing: number[] }[] = [];
 
   // 若只重试后半段，之前的段需检查是否完整

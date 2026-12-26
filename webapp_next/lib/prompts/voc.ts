@@ -1,11 +1,42 @@
 /**
  * VOC 相关提示词（从旧版 webapp/backend/voc_analyzer.py 原样移植，保持行为一致）。
  * 仅用于"理解需求"（澄清问题 / 合成 CTQ / 拆解搜索角度），绝不用于生成专利。
+ * 中英双语：`lang` 决定模型输出语言；中文分支与旧版逐字一致。
  */
+import type { Lang } from "../i18n";
 
 /** FR-01.1：生成应用领域 / 场景细分选择（只问 q1，不追问具体性能数值）。 */
-export function clarifyPrompt(voc: string, numQuestions: number): string {
+export function clarifyPrompt(voc: string, numQuestions: number, lang: Lang = "zh"): string {
   const n = Math.max(3, Math.min(5, numQuestions));
+  if (lang === "en") {
+    return `You are an expert in materials science product applications. Analyze the customer's product description (VOC) below and generate ${n} specific application areas / market segments for the user to choose from.
+
+VOC:
+${voc}
+
+Requirements:
+1. Do not ask for specific performance numbers (e.g., temperature, strength, transmittance).
+2. Give distinct application areas / market segments, each with a short scene description.
+3. Each option must be specific and clearly differentiated — avoid near-duplicates (e.g., phone brands only).
+4. Option descriptions should capture the typical traits and key needs of that area; no precise numbers needed.
+5. Generate exactly one question (q1); its options are the application areas.
+
+Return JSON only, with no explanatory text:
+{
+  "analysis": "Brief analysis of the VOC naming the likely application directions (1–2 sentences)",
+  "questions": [
+    {
+      "id": "q1",
+      "question": "Which application area is your product mainly for?",
+      "options": [
+        "Area A — short description of this area's characteristics and key needs",
+        "Area B — short description of this area's characteristics and key needs"
+      ],
+      "allow_custom": true
+    }
+  ]
+}`;
+  }
   return `你是材料科学产品应用领域专家。分析下面的客户产品描述(VOC)，
 生成 ${n} 个具体的应用领域/市场细分方向供用户选择。
 
@@ -37,7 +68,29 @@ ${voc}
 }
 
 /** FR-01.2：把原始 VOC + 澄清答案合成为带指标、目标值、测试方法的 CTQ 文本。 */
-export function enrichPrompt(originalVoc: string, qaText: string): string {
+export function enrichPrompt(originalVoc: string, qaText: string, lang: Lang = "zh"): string {
+  if (lang === "en") {
+    return `You are an R&D requirements analyst in materials science. Using the customer's original VOC and the clarification answers, produce an enhanced VOC (a measurable CTQ).
+
+Original VOC:
+${originalVoc}
+
+Clarification Q&A:
+${qaText}
+
+Requirements:
+1. Preserve all information from the original VOC.
+2. Blend the new information from the answers in naturally (do not merely append it).
+3. Rewrite in clear, professional language, structured (product / materials / performance / constraints / targets), pushing toward "quantifiable metric + target value + test method" wherever possible.
+4. Mark newly added information with a "[Supplementary]" prefix.
+5. If an answer contradicts the original VOC, follow the answer and mark it "[Corrected]".
+
+Return JSON only, with no explanatory text:
+{
+  "enriched_voc": "full text of the enhanced VOC",
+  "changes": ["Added application: power-battery cells", "Specified test condition: 85 °C / 72 h"]
+}`;
+  }
   return `你是材料科学研发需求分析专家。根据用户的原始 VOC 和澄清答案，生成一个增强版 VOC（可量化的 CTQ）。
 
 原始 VOC:
@@ -61,9 +114,36 @@ ${qaText}
 }
 
 /** FR-01.3：从 VOC（+ CTQ）拆解 3–5 个互补的技术角度，并给出降级用的中文关键词。 */
-export function strategiesPrompt(voc: string, ctq: string | undefined, numAngles: number): string {
+export function strategiesPrompt(voc: string, ctq: string | undefined, numAngles: number, lang: Lang = "zh"): string {
   const n = Math.max(3, Math.min(5, numAngles));
-  const ctqBlock = ctq && ctq.trim() && ctq.trim() !== voc.trim() ? `\n\n已合成的量化需求（CTQ）:\n${ctq}` : "";
+  const hasCtq = Boolean(ctq && ctq.trim() && ctq.trim() !== voc.trim());
+  if (lang === "en") {
+    const ctqBlock = hasCtq ? `\n\nSynthesized measurable requirement (CTQ):\n${ctq}` : "";
+    return `You are a patent search strategy expert. Analyze the customer need (VOC) below and break it into ${n} complementary technical angles.
+For each angle, produce a set of precise English patent-search keywords, plus core Chinese keywords used for matching the local truth store.
+
+VOC:
+${voc}${ctqBlock}
+
+Requirements:
+1. Decompose along product body, key materials, core process, and performance / failure mechanisms; angles should complement each other without overlap.
+2. Each query uses 3–7 English words — precise technical terms that appear in patents (not a full sentence).
+3. Focus each query on "how patents would describe this technology", not a vague application scene.
+4. fallback_keywords: 3–6 core Chinese technical keywords extracted from the VOC, space-separated, no generic words (e.g., a bare "胶带"). They are used to match the local Chinese patent store.
+5. Return only a JSON object, with no explanatory text.
+
+Example (VOC: lithium battery termination tape, electrolyte-resistant):
+{
+  "strategies": [
+    {"angle": "Tape body structure", "query": "pressure sensitive adhesive tape battery termination", "rationale": "Directly hits termination-tape product patents"},
+    {"angle": "Electrolyte-resistant adhesive formulation", "query": "acrylic adhesive electrolyte resistant lithium battery", "rationale": "Targets electrolyte resistance of adhesive formulations"},
+    {"angle": "Backing film and insulation layer", "query": "polyimide PET film insulation battery tape", "rationale": "Backing selection and electrical insulation patents"},
+    {"angle": "High-temperature aging and adhesion retention", "query": "adhesive peel strength high temperature electrolyte aging", "rationale": "Performance testing and failure-mechanism patents"}
+  ],
+  "fallback_keywords": "锂电池 终止胶带 耐电解液 压敏胶"
+}`;
+  }
+  const ctqBlock = hasCtq ? `\n\n已合成的量化需求（CTQ）:\n${ctq}` : "";
   return `你是专利检索策略专家。分析下面的客户需求(VOC)，拆解出 ${n} 个互补的技术角度，
 每个角度生成一组精准的英文专利检索关键词，并给出用于本地真值库匹配的中文核心关键词。
 

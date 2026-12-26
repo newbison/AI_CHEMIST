@@ -1,6 +1,6 @@
 # AI Chemist 2.0（webapp_next）
 
-从客户 VOC 到研发决策报告的**纯静态**应用：Next.js 静态导出 → GitHub Pages；浏览器直连 DeepSeek（自带 Key，BYOK）；专利真值来自 `data/patents.json`（打包进 JS，无网络请求）。
+从客户 VOC 到研发决策报告的**纯静态**应用：Next.js 静态导出 → GitHub Pages；中英双语（自动识别浏览器语言 + 顶栏切换）；浏览器直连 DeepSeek（自带 Key，BYOK）；专利真值来自 `data/patents.json`（15 篇均含 Google Patents 摘要 / 权利要求 / 说明书全文，打包进 JS，无网络请求）。
 
 > 需求与设计见 `../docs/rewrite/01-requirements-summary.md`、`../docs/rewrite/02-nodejs-rewrite-prd.md`（v1.1）。
 
@@ -71,7 +71,7 @@ npm run build              # 静态导出到 out/
 | `lib/report/` | `sections`（18 节模板 + 4 段分组 + 完整性判定）、`generate`（4 段流式 + 续写 + 单段重试）、`verify`（引用校验） |
 | `lib/prompts/` | `report.ts`（system/user/分段/续写 prompt）、`voc.ts`、`doc.ts`（内部资料分析 prompt）、`skill-reference.generated.ts`（构建产物，勿手改） |
 | `lib/export/` | `markdown.ts`（块/行内解析）、`docx.ts`（Word）、`pptx.ts`（PPT） |
-| `data/patents.json` | 真实专利真值库（主题隔离，每条带 source_url） |
+| `data/patents.json` | 真实专利真值库（主题隔离，每条带 `source_url`、公开号/申请号、`detail_text` 全文：摘要 / 发明人 / 权利要求 / 说明书；全文抓自 Google Patents） |
 | `scripts/validate-patents.mjs` | 数据结构与来源校验（CI 门禁） |
 | `scripts/build-skill-reference.mjs` | 生成/校验 prompt 内嵌的 skill 参考材料 |
 | `scripts/copy-pdf-worker.mjs` | 复制 pdfjs worker 到 `public/`（predev / prebuild 自动执行） |
@@ -81,3 +81,9 @@ npm run build              # 静态导出到 out/
 ## 扩充真值库
 
 用 agent 侧检索核实真实专利 → 追加到 `data/patents.json` 对应 `topics[].patents`（新主题则新增 topic + `strong_keywords`）→ `npm run validate:patents` 通过后提交即可。
+
+全文抓取约定（Google Patents）：
+
+- `patent_number` 用公开号（如 `CN119081598B`），申请号另存 `application_number`；`source_url` 指向 `https://patents.google.com/patent/<公开号>/zh`。
+- `detail_text` 固定格式：`[Abstract] …\n\n[Inventors] …\n\n[Assignee] …\n\n[Claims] …\n\n[Description] …`（`lib/prompts/report.ts::truncateDetail` 按预算截断 `[Description]` 之后的部分，前面原样保留）。
+- 摘要同步写入 `snippet`；`title / publication_date / inventors` 以 Google Patents 页面为准。

@@ -26,6 +26,7 @@ import {
   type IBorderOptions,
   type ISectionOptions,
 } from "docx";
+import type { Lang } from "../i18n";
 import { firstH1, parseInline, parseMarkdown, skipFirstH1, stripInline, type Block } from "./markdown";
 
 const CN_FONT = "Microsoft YaHei";
@@ -48,6 +49,8 @@ export interface DocxOptions {
   title?: string;
   subtitle?: string;
   date?: Date;
+  /** 封面文案语言（默认中文）；报告正文语言由生成阶段决定。 */
+  lang?: Lang;
 }
 
 const NO_BORDER: IBorderOptions = { style: BorderStyle.NONE, size: 0, color: "auto" };
@@ -79,7 +82,7 @@ function inlineRuns(text: string, baseSize = 21): TextRun[] {
   return runs.length > 0 ? runs : [new TextRun({ text: "", font: FONT_ATTRS })];
 }
 
-function coverPage(title: string, subtitle: string, date: Date): (Paragraph | Table)[] {
+function coverPage(title: string, subtitle: string, date: Date, lang: Lang = "zh"): (Paragraph | Table)[] {
   const out: (Paragraph | Table)[] = [];
   for (let i = 0; i < 6; i++) out.push(new Paragraph({ text: "" }));
   out.push(
@@ -107,7 +110,12 @@ function coverPage(title: string, subtitle: string, date: Date): (Paragraph | Ta
     new Paragraph({
       alignment: AlignmentType.CENTER,
       children: [
-        new TextRun({ text: `生成日期：${date.toISOString().slice(0, 10)}`, size: 22, color: COLOR_MUTED, font: FONT_ATTRS }),
+        new TextRun({
+          text: lang === "zh" ? `生成日期：${date.toISOString().slice(0, 10)}` : `Generated: ${date.toISOString().slice(0, 10)}`,
+          size: 22,
+          color: COLOR_MUTED,
+          font: FONT_ATTRS,
+        }),
       ],
     }),
   );
@@ -264,12 +272,13 @@ function blockToDocx(block: Block): (Paragraph | Table)[] {
 
 /** 构建 docx Document（便于测试 / 自定义导出）。 */
 export function buildDocxDocument(markdown: string, opts: DocxOptions = {}): Document {
-  const title = opts.title?.trim() || firstH1(markdown, "R&D 智能报告");
+  const lang = opts.lang ?? "zh";
+  const title = opts.title?.trim() || firstH1(markdown, lang === "zh" ? "R&D 智能报告" : "R&D Intelligence Report");
   const subtitle = opts.subtitle ?? "R&D Portfolio Intelligence Report";
   const date = opts.date ?? new Date();
 
   const blocks = skipFirstH1(parseMarkdown(markdown));
-  const children: (Paragraph | Table)[] = [...coverPage(title, subtitle, date)];
+  const children: (Paragraph | Table)[] = [...coverPage(title, subtitle, date, lang)];
   for (const b of blocks) children.push(...blockToDocx(b));
 
   const footer = new Footer({

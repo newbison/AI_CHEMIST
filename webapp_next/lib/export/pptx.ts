@@ -7,6 +7,7 @@
  * 中文字体只写字体名（Microsoft YaHei），不嵌字体。
  */
 import PptxGenJS from "pptxgenjs";
+import type { Lang } from "../i18n";
 import { firstH1, parseMarkdown, stripInline } from "./markdown";
 
 const FONT = "Microsoft YaHei";
@@ -48,6 +49,8 @@ export interface PptxOptions {
   subtitle?: string;
   date?: string;
   tocTitle?: string;
+  /** 封面/目录文案语言（默认中文）；报告正文语言由生成阶段决定。 */
+  lang?: Lang;
 }
 
 /** 把表格按最大行数切块（保留表头）。 */
@@ -112,7 +115,8 @@ export function expandContentSlide(slide: {
 
 /** 把报告 Markdown 解析成幻灯片序列。 */
 export function buildSlideSpecs(markdown: string, opts: PptxOptions = {}): SlideSpec[] {
-  const title = opts.title?.trim() || firstH1(markdown, "R&D 智能报告");
+  const lang = opts.lang ?? "zh";
+  const title = opts.title?.trim() || firstH1(markdown, lang === "zh" ? "R&D 智能报告" : "R&D Intelligence Report");
   const subtitle = opts.subtitle ?? "R&D Portfolio Intelligence Report";
   const date = opts.date ?? new Date().toISOString().slice(0, 10);
   const blocks = parseMarkdown(markdown);
@@ -490,7 +494,8 @@ function renderClosing(pptx: PptxGenJS, subtitle: string) {
 export function buildPptx(markdown: string, opts: PptxOptions = {}): PptxGenJS {
   const pptx = new PptxGenJS();
   pptx.layout = "LAYOUT_16x9"; // 10 x 5.625 in
-  const title = opts.title?.trim() || firstH1(markdown, "R&D 智能报告");
+  const lang = opts.lang ?? "zh";
+  const title = opts.title?.trim() || firstH1(markdown, lang === "zh" ? "R&D 智能报告" : "R&D Intelligence Report");
   const subtitle = opts.subtitle ?? "R&D Portfolio Intelligence Report";
   pptx.title = title;
   pptx.subject = subtitle;
@@ -499,7 +504,7 @@ export function buildPptx(markdown: string, opts: PptxOptions = {}): PptxGenJS {
   pptx.theme = { headFontFace: FONT, bodyFontFace: FONT };
 
   const specs = buildSlideSpecs(markdown, { ...opts, title, subtitle });
-  const tocTitle = opts.tocTitle ?? "目录 · CONTENTS";
+  const tocTitle = opts.tocTitle ?? (lang === "zh" ? "目录 · CONTENTS" : "CONTENTS");
   for (const spec of specs) {
     if (spec.kind === "cover") renderCover(pptx, spec);
     else if (spec.kind === "toc") renderToc(pptx, spec, tocTitle);

@@ -2,9 +2,9 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "AI Chemist — 从客户 VOC 到研发决策",
+  title: "AI Chemist — 从客户 VOC 到研发决策 | From Customer VOC to R&D Decisions",
   description:
-    "以真实、可追溯的专利为证据的 R&D 情报助手：VOC → CTQ → X-Y → DOE → 报告。纯静态站点，浏览器直连 DeepSeek。",
+    "以真实、可追溯的专利为证据的 R&D 情报助手：VOC → CTQ → X-Y → DOE → 报告。纯静态站点，浏览器直连 DeepSeek。An R&D intelligence assistant grounded in real, traceable patents.",
   applicationName: "AI Chemist",
 };
 

@@ -1,4 +1,4 @@
-import type { Lang } from "./i18n";
+import { detectLang, normalizeLang, type Lang } from "./i18n";
 
 /** 运行时设置：Key 只保存在当前浏览器；rememberKey 决定写 localStorage 还是仅当前标签页会话。 */
 export interface Settings {
@@ -21,15 +21,19 @@ function hasWindow(): boolean {
 export function loadSettings(): Settings {
   if (cache) return cache;
   let s: Settings = { ...DEFAULTS };
+  let storedLang: string | null = null;
+  let queryLang: string | null = null;
+  let browserLang: string | null = null;
   if (hasWindow()) {
     try {
       const raw = window.localStorage.getItem(SETTINGS_STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw) as Partial<Settings>;
+        storedLang = normalizeLang(parsed.lang);
         s = {
           apiKey: typeof parsed.apiKey === "string" ? parsed.apiKey : "",
           rememberKey: parsed.rememberKey !== false,
-          lang: parsed.lang === "en" ? "en" : "zh",
+          lang: normalizeLang(parsed.lang) ?? DEFAULTS.lang,
         };
       }
       if (!s.apiKey) {
@@ -39,7 +43,15 @@ export function loadSettings(): Settings {
     } catch {
       /* 损坏的存储按默认值处理 */
     }
+    try {
+      queryLang = new URLSearchParams(window.location.search).get("lang");
+    } catch {
+      queryLang = null;
+    }
+    browserLang = typeof navigator !== "undefined" ? navigator.language : null;
   }
+  /* 语言：URL ?lang= → 已保存 → 浏览器语言 → 中文。英文分享链接可强制覆盖本地偏好。 */
+  s.lang = detectLang({ query: queryLang, stored: storedLang, browser: browserLang });
   cache = s;
   return s;
 }

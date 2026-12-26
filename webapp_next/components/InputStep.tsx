@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { presentError } from "@/lib/errors";
 import { t, type I18nKey, type Lang } from "@/lib/i18n";
 import { searchLocalCache } from "@/lib/patents";
-import { SAMPLE_VOCS } from "@/lib/samples";
+import { sampleVocs } from "@/lib/samples";
 import { searchWorkflow } from "@/lib/search";
 import type { ClarifyQuestion, SearchOutcome, SearchStrategy, VocAnswer } from "@/lib/types";
 import { clarifyVoc, enrichVoc, strategies } from "@/lib/voc";
@@ -75,7 +75,7 @@ export default function InputStep({ lang, initialVoc, apiKeyConfigured, onOpenSe
     const picked = choice[q.id] ?? "";
     if (picked === "__custom__") {
       const text = (custom[q.id] ?? "").trim();
-      return text ? `（自定义）${text}` : "";
+      return text ? `${t(lang, "in.customPrefix")}${lang === "zh" ? "" : " "}${text}` : "";
     }
     return picked;
   }
@@ -105,14 +105,14 @@ export default function InputStep({ lang, initialVoc, apiKeyConfigured, onOpenSe
     let deg = false;
 
     if (answers.length > 0) {
-      const enriched = await enrichVoc({ voc: vocText, answers }, { signal: c.signal });
+      const enriched = await enrichVoc({ voc: vocText, answers }, { signal: c.signal, lang });
       if (c.signal.aborted) return;
       ctqText = enriched.enriched_voc;
       changesList = enriched.changes;
       deg = deg || Boolean(enriched.degraded);
     }
 
-    const st = await strategies({ voc: vocText, ctq: ctqText }, { signal: c.signal });
+    const st = await strategies({ voc: vocText, ctq: ctqText }, { signal: c.signal, lang });
     if (c.signal.aborted) return;
     deg = deg || Boolean(st.degraded);
 
@@ -136,7 +136,7 @@ export default function InputStep({ lang, initialVoc, apiKeyConfigured, onOpenSe
     const c = begin("clarify");
     if (!c) return;
     try {
-      const r = await clarifyVoc({ voc: vocText }, { signal: c.signal });
+      const r = await clarifyVoc({ voc: vocText }, { signal: c.signal, lang });
       if (c.signal.aborted) return;
       if (r.questions.length === 0) {
         setDegraded(Boolean(r.degraded));
@@ -266,7 +266,7 @@ export default function InputStep({ lang, initialVoc, apiKeyConfigured, onOpenSe
           <div>
             <div className="mb-2 text-[13px] font-medium text-slate-700">{t(lang, "in.samples")}</div>
             <div className="grid gap-2 sm:grid-cols-2">
-              {SAMPLE_VOCS.map((s) => {
+              {sampleVocs(lang).map((s) => {
                 const covered = searchLocalCache(s).matched_topic !== null;
                 return (
                   <button
