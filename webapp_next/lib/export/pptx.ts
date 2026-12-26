@@ -90,7 +90,14 @@ export type ContentSpec = {
 
 export type SlideSpec =
   | { kind: "cover"; title: string; subtitle: string; date: string }
-  | { kind: "toc"; items: string[]; part: number; totalParts: number }
+  | {
+      kind: "toc";
+      items: string[];
+      part: number;
+      totalParts: number;
+      /** 每个目录项对应的物理幻灯片序号（1 起，用于内部超链接跳转） */
+      targets?: (number | null)[];
+    }
   | { kind: "section"; title: string; index: number }
   | ContentSpec
   | { kind: "closing" };
@@ -726,7 +733,41 @@ export function buildSlideSpecs(markdown: string, opts: PptxOptions = {}): Slide
   }
 
   specs.push({ kind: "closing" });
+  resolveTocTargets(specs);
   return specs;
+}
+
+/** 把目录项（H1 分隔页或 H2 章节首页）解析到物理幻灯片序号，供目录超链接跳转。 */
+function resolveTocTargets(specs: SlideSpec[]) {
+  const tocs = specs.filter((s): s is Extract<SlideSpec, { kind: "toc" }> => s.kind === "toc");
+  if (tocs.length === 0) return;
+  const norm = (t: string) => stripInline(t).replace(/\s+/g, " ").trim().toLowerCase();
+  let cursor = 1;
+  for (const toc of tocs) {
+    const targets: (number | null)[] = [];
+    for (const item of toc.items) {
+      const parsed = splitLeadingNumber(stripInline(item));
+      const want = norm(parsed.text);
+      let found: number | null = null;
+      for (let i = cursor; i < specs.length; i++) {
+        const s = specs[i];
+        if (s.kind === "section") {
+          if (norm(s.title) === want) {
+            found = i + 1;
+            break;
+          }
+        } else if (s.kind === "content") {
+          if (norm(s.title) !== want) continue;
+          if (parsed.no && s.sectionNo && Number(s.sectionNo) !== Number(parsed.no)) continue;
+          found = i + 1;
+          break;
+        }
+      }
+      targets.push(found);
+      if (found != null) cursor = found;
+    }
+    toc.targets = targets;
+  }
 }
 
 /* ------------------------------ pptxgenjs 渲染 ------------------------------ */
@@ -1052,6 +1093,7 @@ function renderToc(
   tocTitle: string,
   reportTitle: string,
   pageNo: number,
+  lang: Lang,
 ) {
   const slide = pptx.addSlide();
   slide.background = { color: C.paper };
@@ -1119,6 +1161,8 @@ function renderToc(
       const y = startY + i * rowH;
       const idx = startIndex + offset + i + 1;
       const label = splitLeadingNumber(raw).text;
+      const target = spec.targets?.[offset + i] ?? null;
+      const tooltip = lang === "zh" ? `跳转到「${label}」` : `Go to "${label}"`;
       slide.addText(String(idx).padStart(2, "0"), {
         x,
         y,
@@ -1135,7 +1179,7 @@ function renderToc(
       slide.addText(label, {
         x: x + 0.56,
         y,
-        w: colW - 0.56,
+        w: colW - 0.56 - (target != null ? 0.26 : 0),
         h: 0.5,
         fontSize: 12.8,
         color: C.ink,
@@ -1145,6 +1189,21 @@ function renderToc(
         fit: "shrink",
         wrap: false,
       });
+      if (target != null) {
+        slide.addText("→", {
+          x: x + colW - 0.26,
+          y,
+          w: 0.26,
+          h: 0.5,
+          fontSize: 10,
+          color: C.accent,
+          fontFace: FONT,
+          align: "right",
+          margin: 0,
+          valign: "middle",
+          fit: "none",
+        });
+      }
       slide.addShape(pptx.ShapeType.rect, {
         x,
         y: y + 0.56,
@@ -1153,6 +1212,18 @@ function renderToc(
         fill: { color: C.hairline, transparency: 25 },
         line: NONE_BORDER,
       });
+      if (target != null) {
+        // 透明热区覆盖整行（含编号/标题/箭头），点击任意位置跳转；文字保持原样式不出现下划线
+        slide.addShape(pptx.ShapeType.rect, {
+          x,
+          y: y - 0.02,
+          w: colW,
+          h: 0.6,
+          fill: { color: C.paper, transparency: 100 },
+          line: NONE_BORDER,
+          hyperlink: { slide: target, tooltip },
+        });
+      }
     });
   };
   drawColumn(left, MX, 0);
@@ -1563,7 +1634,7 @@ export function buildPptx(markdown: string, opts: PptxOptions = {}): PptxGenJS {
     }
     pageNo += 1;
     if (spec.kind === "toc") {
-      renderToc(pptx, spec, tocTitle, title, pageNo);
+      renderToc(pptx, spec, tocTitle, title, pageNo, lang);
     } else if (spec.kind === "section") {
       renderSection(pptx, spec);
     } else {

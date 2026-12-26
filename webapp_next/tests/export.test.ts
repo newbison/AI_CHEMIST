@@ -1,3 +1,4 @@
+import JSZip from "jszip";
 import { describe, expect, it } from "vitest";
 import {
   firstH1,
@@ -229,5 +230,37 @@ describe("pptx 导出（lib/export/pptx）", () => {
     expect(buf.length).toBeGreaterThan(5000);
     expect(buf[0]).toBe(0x50);
     expect(buf[1]).toBe(0x4b);
+  });
+
+  it("目录项解析到对应章节首页的物理页序号（跨目录分页）", () => {
+    const sample = buildSlideSpecs(SAMPLE_REPORT);
+    const toc = sample.find((s) => s.kind === "toc");
+    expect(toc && toc.kind === "toc" ? toc.targets : null).toEqual([3, 4, 5]);
+
+    const full = buildSlideSpecs(fullReport());
+    const tocs = full.filter((s): s is Extract<typeof s, { kind: "toc" }> => s.kind === "toc");
+    expect(tocs.map((t) => t.items.length)).toEqual([10, 8]);
+    const targets = tocs.flatMap((t) => t.targets ?? []);
+    expect(targets).toHaveLength(18);
+    expect(targets.every((n) => typeof n === "number")).toBe(true);
+    for (const n of targets) {
+      const spec = full[(n as number) - 1];
+      expect(spec?.kind).toBe("content");
+    }
+    // 每个目录链接指向各自章节的首页，且单调递增
+    expect([...targets].sort((a, b) => (a as number) - (b as number))).toEqual(targets);
+  });
+
+  it("目录写入 PowerPoint 内部跳转链接（hlinksldjump + slide 关系）", async () => {
+    const buf = await exportPptxBuffer(SAMPLE_REPORT);
+    const zip = await JSZip.loadAsync(buf);
+    const slide2 = await zip.file("ppt/slides/slide2.xml")!.async("string");
+    const rels = await zip.file("ppt/slides/_rels/slide2.xml.rels")!.async("string");
+    // 每个目录项一行透明热区，承载一次内部跳转（文字本身不加链接，避免出现下划线）
+    expect(slide2.split("ppaction://hlinksldjump").length - 1).toBe(3);
+    expect(slide2).not.toContain('u="sng"');
+    expect(rels).toContain('Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slide" Target="slide3.xml"');
+    expect(rels).toContain('Target="slide4.xml"');
+    expect(rels).toContain('Target="slide5.xml"');
   });
 });
