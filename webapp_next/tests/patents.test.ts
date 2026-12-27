@@ -39,8 +39,19 @@ describe("本地真值检索（FR-02）", () => {
   it("summary 统计正确", () => {
     const s = getStoreSummary();
     expect(s.version).toBe(2);
-    expect(s.topics).toHaveLength(3);
-    expect(s.total).toBe(35);
+    expect(s.topics).toHaveLength(4);
+    expect(s.total).toBe(55);
+  });
+
+  it("Solventum NPWT 负压伤口治疗 → 只命中 NPWT 主题，20 篇，不串到 CHG 主题", () => {
+    const r = searchLocalCache("Solventum NPWT 负压伤口治疗 V.A.C.");
+    expect(r.matched_topic).toContain("负压");
+    expect(r.matched_topic).not.toContain("CHG");
+    expect(r.total).toBe(20);
+    expect(r.patents).toHaveLength(20);
+    expect(r.patents.every((p) => p.country === "US" && p.assignee.includes("Solventum"))).toBe(true);
+    expect(r.patents.some((p) => p.patent_number === "US11266537B2")).toBe(true);
+    expect(r.patents.some((p) => p.patent_number === "US10232093B2")).toBe(false);
   });
 
   it("Solventum CHG 凝胶敷料 → 只命中新主题，20 篇，且均为现行受让人 Solventum 的美国专利", () => {

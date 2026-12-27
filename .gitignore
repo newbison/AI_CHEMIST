@@ -28,6 +28,12 @@ webapp/frontend/dist/
 # Generated reports
 docs/reports/
 
+# Manually downloaded patent PDFs (do not publish)
+docs/Downloaded_patents/
+
+# Scratch dirs
+.tmp_*/
+
 # Patent cache (generated at runtime)
 webapp/backend/local_patents.json
 

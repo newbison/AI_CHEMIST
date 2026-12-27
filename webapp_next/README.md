@@ -1,6 +1,6 @@
 # AI Chemist 2.0（webapp_next）
 
-从客户 VOC 到研发决策报告的**纯静态**应用：Next.js 静态导出 → GitHub Pages；中英双语（自动识别浏览器语言 + 顶栏切换）；浏览器直连 DeepSeek（自带 Key，BYOK）；专利真值来自 `data/patents.json`（3 个主题共 35 篇，均含 Google Patents 摘要 / 权利要求 / 说明书全文，打包进 JS，无网络请求）。
+从客户 VOC 到研发决策报告的**纯静态**应用：Next.js 静态导出 → GitHub Pages；中英双语（自动识别浏览器语言 + 顶栏切换）；浏览器直连 DeepSeek（自带 Key，BYOK）；专利真值来自 `data/patents.json`（4 个主题共 55 篇，均含摘要 / 权利要求 / 说明书节选，打包进 JS，无网络请求）。
 
 > 需求与设计见 `../docs/rewrite/01-requirements-summary.md`、`../docs/rewrite/02-nodejs-rewrite-prd.md`（v1.1）。
 
@@ -72,7 +72,7 @@ npm run build              # 静态导出到 out/
 | `lib/report/` | `sections`（18 节模板 + 4 段分组 + 完整性判定）、`generate`（4 段流式 + 续写 + 单段重试）、`verify`（引用校验） |
 | `lib/prompts/` | `report.ts`（system/user/分段/续写 prompt）、`voc.ts`、`doc.ts`（内部资料分析 prompt）、`skill-reference.generated.ts`（构建产物，勿手改） |
 | `lib/export/` | `markdown.ts`（块/行内解析）、`docx.ts`（Word）、`pptx.ts`（PPT） |
-| `data/patents.json` | 真实专利真值库（主题隔离，每条带 `source_url`、公开号/申请号、`detail_text` 全文：摘要 / 发明人 / 权利要求 / 说明书；全文抓自 Google Patents） |
+| `data/patents.json` | 真实专利真值库（主题隔离，每条带 `source_url`、公开号/申请号、`detail_text` 全文节选：摘要 / 发明人 / 权利要求 / 说明书；来自 Google Patents 全文页或 USPTO 授权公告 PDF） |
 | `scripts/validate-patents.mjs` | 数据结构与来源校验（CI 门禁） |
 | `scripts/build-skill-reference.mjs` | 生成/校验 prompt 内嵌的 skill 参考材料 |
 | `scripts/copy-pdf-worker.mjs` | 复制 pdfjs worker 到 `public/`（predev / prebuild 自动执行） |
@@ -87,6 +87,6 @@ npm run build              # 静态导出到 out/
 
 - `patent_number` 用公开号（如 `CN119081598B` / `US10232093B2`），申请号另存 `application_number`；`source_url` 指向 `https://patents.google.com/patent/<公开号>/zh`（美国专利用 `/en`）。
 - 美国专利说明书动辄 5–20 万字符：`detail_text` 保留完整摘要与权利要求，说明书保留前 12000 字符并在文内标注截断；外观设计专利（`USD…`）无摘要，`[Abstract]` 写「外观设计专利，无摘要」，权利要求为「The ornamental design for …」。
-- `assignee`：美国专利按页面 Current Assignee 记为 `Solventum Intellectual Properties Company（原 3M Innovative Properties Company）`（2024 年 3M 医疗剥离后转至 Solventum）。
+- `assignee`：美国专利按页面 Current Assignee 记为 `Solventum Intellectual Properties Company（原 3M Innovative Properties Company）`（2024 年 3M 医疗剥离后转至 Solventum）；原 KCI Licensing 的负压伤口治疗专利记为 `Solventum Intellectual Properties Company（原 KCI Licensing, Inc.）`（3M 于 2019 年收购 Acelity/KCI，现属 Solventum）。
 - `detail_text` 固定格式：`[Abstract] …\n\n[Inventors] …\n\n[Assignee] …\n\n[Claims] …\n\n[Description] …`（`lib/prompts/report.ts::truncateDetail` 按预算截断 `[Description]` 之后的部分，前面原样保留）。
-- 摘要同步写入 `snippet`；`title / publication_date / inventors` 以 Google Patents 页面为准。
+- 摘要同步写入 `snippet`；`title / publication_date / inventors` 以 Google Patents 页面为准；NPWT 主题中部分 USPTO 纯图像扫描 PDF 无内嵌文本层，其摘要/权利要求/说明书由页图像逐字识读转录（未用外部 OCR 软件），`verify_note` 内已逐条注明来源与核验方式。
